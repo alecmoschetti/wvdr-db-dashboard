@@ -1,0 +1,22 @@
+from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
+
+from app.deps import TemplatesDep
+from app.web import breeds
+
+app = FastAPI()
+
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+app.include_router(breeds.router)
+
+
+@app.get("/")
+def root(request: Request, templates: TemplatesDep):
+    return templates.TemplateResponse(request=request, name="landing.html")
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("app.main:app", reload=True)

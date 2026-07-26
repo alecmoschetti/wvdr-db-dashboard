@@ -1,0 +1,4 @@
+[sqlfluff]
+dialect = mariadb
+exclude_rules = capitalisation.identifiers
+

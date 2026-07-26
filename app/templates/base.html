@@ -1,0 +1,21 @@
+<! -- The base template html file that all html files inherit from-->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{% block title %}Willamette Valley Dog Rescue{% endblock %}</title>
+    <link href="{{ url_for('static', path='/style.css') }}" rel="stylesheet" />
+  </head>
+  <body>
+    <header>
+      <h1>WVDR</h1>
+    </header>
+
+    {% block content %}{% endblock %}
+
+    <footer>
+      <p>Example footer</p>
+    </footer>
+  </body>
+</html>

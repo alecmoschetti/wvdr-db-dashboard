@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Breeds{% endblock %}
+
+{% block content %}
+<h2>Breeds</h2>
+
+<section>
+  <ul>
+    {% for breed in breeds %}
+    <li>{{ breed.name }}</li>
+    {% else %}
+    <li>No breeds to display.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+/* The following CSS is adapted from a publicly available CSS Reset:
+ * https://www.joshwcomeau.com/css/custom-css-reset/ 
+ * Date retrieved: July 25, 2026
+ */
+
+/* border-box model is more intuitive */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* Remove default margins */
+*:not(dialog) {
+    margin: 0;
+}
+
+body {
+    /* Increased line height == better readability */
+    line-height: 1.5;
+    /* Improves text rendering */
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Inherit fonts for form controls */
+input, button, textarea, select {
+    font: inherit;
+}
+
+/* Avoid text overflows */
+p, h1, h2, h3, h4, h5, h6 {
+    overflow-wrap: break-word;
+}
+
+/* Improve line wrapping */
+p {
+    text-wrap: pretty;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+}
+
+/* ALL CUSTOM STYLES BELOW */
+
+/* Just for demonstration; Not a serious style to commit to */
+footer {
+    background-color: PapayaWhip;
+}
