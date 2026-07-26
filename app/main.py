@@ -11,7 +11,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 app.include_router(breeds.router)
 
 
-@app.get("/")
+@app.get("/", name="landing")
 def root(request: Request, templates: TemplatesDep):
     return templates.TemplateResponse(request=request, name="landing.html")
 
