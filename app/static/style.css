@@ -149,6 +149,17 @@ select {
     font-weight: 600;
 }
 
+.success-message {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid #16a34a;
+    border-radius: 6px;
+    background-color: #dcfce7;
+    color: #166534;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
 /* Just for demonstration; Not a serious style to commit to */
 footer {
     padding: 1rem;

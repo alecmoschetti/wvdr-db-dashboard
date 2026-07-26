@@ -34,13 +34,19 @@ def delete_person_by_id(
             name="people.html",
             context={
                 "people": get_people(),
-                "error": f"Could not delete person with ID "
+                "error": "Could not delete person with ID "
                 f"{delete_person_id}.",
             },
             status_code=409,
         )
 
-    return RedirectResponse(
-        url="/people",
+    return templates.TemplateResponse(
+        request=request,
+        name="people.html",
+        context={
+            "people": get_people(),
+            "success": "Successfully deleted person with ID "
+            f"{delete_person_id}.",
+        },
         status_code=303,
     )
