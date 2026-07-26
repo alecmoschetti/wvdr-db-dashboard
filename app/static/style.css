@@ -99,6 +99,46 @@ nav a:focus {
     background-color: #4f8a68;
 }
 
+h1,
+h2 {
+    margin-left: 16px;
+}
+
+table {
+    border-collapse: collapse;
+    margin: 0 auto;
+}
+
+th,
+td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background-color: #f2f2f2;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.cuForm {
+    margin-left: 32px;
+}
+
+input,
+select {
+    margin-bottom: 4px;
+    margin-right: 12px;
+}
+
+.homepageDescription {
+    margin-left: 32px;
+}
+
+
 /* Just for demonstration; Not a serious style to commit to */
 footer {
     padding: 1rem;
