@@ -34,7 +34,7 @@ def delete_person_by_id(
             name="people.html",
             context={
                 "people": get_people(),
-                "error": "Could not delete person with ID "
+                "error": "Could not delete person with personID "
                 f"{delete_person_id}.",
             },
             status_code=409,
@@ -45,7 +45,7 @@ def delete_person_by_id(
         name="people.html",
         context={
             "people": get_people(),
-            "success": "Successfully deleted person with ID "
+            "success": "Successfully deleted person with personID "
             f"{delete_person_id}.",
         },
         status_code=303,
