@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Form
+from fastapi.responses import RedirectResponse
 
 from app.deps import TemplatesDep
-from app.data.people import get_people
+from app.data.people import get_people, delete_person
 
 router = APIRouter(prefix="/people")
 
@@ -11,4 +12,35 @@ router = APIRouter(prefix="/people")
 def people(request: Request, templates: TemplatesDep):
     return templates.TemplateResponse(
         request=request, name="people.html", context={"people": get_people()}
+    )
+
+
+@router.get("/create", name="create")
+def add_person_page(request: Request, templates: TemplatesDep):
+    return templates.TemplateResponse(request=request, name="add-person.html")
+
+
+@router.post("/delete")
+def delete_person_by_id(
+    request: Request,
+    templates: TemplatesDep,
+    delete_person_id: int = Form(...),
+):
+    entries_deleted = delete_person(delete_person_id)
+
+    if entries_deleted == 0:
+        return templates.TemplateResponse(
+            request=request,
+            name="people.html",
+            context={
+                "people": get_people(),
+                "error": f"Could not delete person with ID "
+                f"{delete_person_id}.",
+            },
+            status_code=409,
+        )
+
+    return RedirectResponse(
+        url="/people",
+        status_code=303,
     )

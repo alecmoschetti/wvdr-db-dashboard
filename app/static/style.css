@@ -138,6 +138,16 @@ select {
     margin-left: 32px;
 }
 
+.error-message {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid #dc2626;
+    border-radius: 6px;
+    background-color: #fee2e2;
+    color: #991b1b;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
 
 /* Just for demonstration; Not a serious style to commit to */
 footer {
