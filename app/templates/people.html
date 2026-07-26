@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}People{% endblock %}
+
+{% block content %}
+<h2>People</h2>
+
+<section>
+<table>
+    <thead>
+        <tr>
+            {% for key in people[0].keys() %}
+            <th>{{ key }}</th>
+            {% endfor %}
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for person in people %}
+        <tr>
+            <td>{{ person.personID }}</td>
+            <td>{{ person.firstName }}</td>
+            <td>{{ person.lastName }}</td>
+            <td>{{ person.phone | default('', true) }}</td>
+            <td>{{ person.email | default('', true) }}</td>
+            <td>{{ person.address }}</td>
+            <td>{{ person.city }}</td>
+            <td>{{ person.stateChars }}</td>
+            <td>{{ person.zip }}</td>
+            <td>{{ person.notes | default('', true) }}</td>
+            <td>{{ "Yes" if person.isAdopter else "No" }}</td>
+            <td>{{ "Yes" if person.isFoster else "No" }}</td>
+            <td>{{ person.dateCreated }}</td>
+
+            {# DELETE form #}
+            <td>
+              <form id="delete_person_form">
+                <input 
+                  type="hidden" 
+                  name="delete_person_id" 
+                  value="{{ person.id }}">
+                <input 
+                  type="hidden" 
+                  name="delete_person_name" 
+                  value="{{ person.firstName }} {{ person.lastName }}">
+                
+                <button type="submit">
+                        Delete
+                </button>
+                
+              </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</section>
+{% endblock %}
