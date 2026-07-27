@@ -18,7 +18,7 @@
                 <select name="breeds" id="breed-select">
                     <option>--Please choose a breed--</option>
                     {% for breed in breeds %}
-                        <option value="{{ breed.breed_id }}">{{ breed.name }}</option>
+                        <option value="{{ breed.breedID }}">{{ breed.breedName }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -35,19 +35,19 @@
                 <tbody>
                     {% for breed in breeds %}
                         <tr>
-                            <td>{{ breed.breed_id }}</td>
-                            <td>{{ breed.name }}</td>
+                            <td>{{ breed.breedID }}</td>
+                            <td>{{ breed.breedName }}</td>
                             {# UPDATE link #}
                             <td>
-                                <a href="/breeds/update/{{ breed.breed_id }}">Edit</a>
+                                <a href="/breeds/update/{{ breed.breedID }}">Edit</a>
                             </td>
                             {# DELETE form #}
                             <td>
                                 <form method="post"
                                       action="/breeds/delete"
-                                      onsubmit="return confirm( 'Are you sure you want to delete breed ' + '{{ breed.name }}?')"
+                                      onsubmit="return confirm( 'Are you sure you want to delete breed ' + '{{ breed.breedName }}?')"
                                       class="delete_breed_form">
-                                    <input type="hidden" name="delete_breed_id" value="{{ breed.breed_id }}">
+                                    <input type="hidden" name="delete_breed_id" value="{{ breed.breedID }}">
                                     <button type="submit">Delete</button>
                                 </form>
                             </td>

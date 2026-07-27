@@ -75,7 +75,7 @@ def update_breed_page(request: Request, templates: TemplatesDep, breed_id: int):
         request=request,
         name="update-breed.html",
         context={
-            "form_data": {"breed_id": breed["breed_id"], "breedname": breed["name"]}
+            "form_data": {"breed_id": breed["breedID"], "breedname": breed["breedName"]}
         },
     )
 

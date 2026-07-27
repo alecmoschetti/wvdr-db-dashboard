@@ -2,11 +2,6 @@ from app.data.db import get_db_conn
 from mysql.connector import Error
 
 
-def tuple_to_breed(tup):
-    breed_id, breedname = tup
-    return {"breed_id": breed_id, "name": breedname}
-
-
 def get_breed(breed_id):
     conn = get_db_conn()
 
@@ -18,18 +13,16 @@ def get_breed(breed_id):
             WHERE breedID = %s
             """
 
-    cursor = conn.cursor()
+    cursor = conn.cursor(dictionary=True)
 
     try:
         cursor.execute(query, (breed_id,))
-        breed = cursor.fetchone()
+        return cursor.fetchone()
     except Error:
         return None
     finally:
         cursor.close()
         conn.close()
-
-    return tuple_to_breed(breed)
 
 
 def get_breeds():
@@ -42,18 +35,16 @@ def get_breeds():
             SELECT breedID, breedName FROM Breeds
             ORDER BY breedName ASC
             """
-    cursor = conn.cursor()
+    cursor = conn.cursor(dictionary=True)
 
     try:
         cursor.execute(query)
-        breeds = cursor.fetchall()
+        return cursor.fetchall()
     except Error:
         return None
     finally:
         cursor.close()
         conn.close()
-
-    return [tuple_to_breed(row) for row in breeds]
 
 
 def create_breed(breedname: str):
@@ -84,7 +75,7 @@ def update_breed_by_id(form_data: dict):
     if not conn:
         return None
 
-    cursor = conn.cursor()
+    cursor = conn.cursor(dictionary=True)
     update_query = """
             UPDATE Breeds
             SET
@@ -101,7 +92,7 @@ def update_breed_by_id(form_data: dict):
     try:
         cursor.execute(update_query, (form_data["breedname"], form_data["breed_id"]))
         cursor.execute(get_one_query, (form_data["breed_id"],))
-        return tuple_to_breed(cursor.fetchone())
+        return cursor.fetchone()
     except Error:
         conn.rollback()
         return None
@@ -128,12 +119,10 @@ def delete_breed_by_id(breed_id: int) -> int:
 
     try:
         cursor.execute(query, (breed_id,))
-        entries_deleted = cursor.rowcount
+        return cursor.rowcount
     except Error:
         conn.rollback()
         return 0
     finally:
         cursor.close()
         conn.close()
-
-    return entries_deleted
