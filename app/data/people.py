@@ -64,9 +64,59 @@ def delete_person(person_id: int):
 
     except Error:
         return 0
-    
+
     except IntegrityError:
         return 0
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def create_person(form_data: dict):
+    conn = get_db_conn()
+
+    if not conn:
+        return None
+
+    cursor = conn.cursor()
+
+    query = """
+        INSERT INTO People (
+            firstName,
+            lastName,
+            phone,
+            email,
+            address,
+            city,
+            stateChars,
+            zip,
+            notes
+        )
+        VALUES ( %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    """
+
+    values = (
+        form_data["firstName"],
+        form_data["lastName"],
+        form_data["phone"],
+        form_data["email"],
+        form_data["address"],
+        form_data["city"],
+        form_data["stateChars"],
+        form_data["zip"],
+        form_data["notes"],
+    )
+
+    try:
+        cursor.execute(query, values)
+        conn.commit()
+
+        return cursor.lastrowid
+
+    except Error:
+        conn.rollback()
+        return None
 
     finally:
         cursor.close()
