@@ -124,10 +124,6 @@ tr:nth-child(even) {
     background-color: #f9f9f9;
 }
 
-.cuForm {
-    margin-left: 32px;
-}
-
 input,
 select {
     margin-bottom: 4px;
@@ -158,6 +154,34 @@ select {
     color: #166534;
     font-size: 1.1rem;
     font-weight: 600;
+}
+
+.cuForm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(400px, 90%);
+    margin: 1rem auto;
+    text-align: left;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.cuForm input:not([type="submit"]),
+.cuForm select,
+.cuForm textarea {
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem;
+}
+
+.cuForm button {
+    align-self: flex-start;
+    padding: 0.5rem 1rem;
 }
 
 /* Just for demonstration; Not a serious style to commit to */
