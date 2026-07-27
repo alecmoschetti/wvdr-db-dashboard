@@ -1,7 +1,13 @@
 from fastapi import APIRouter, Request, Form
 
 from app.deps import TemplatesDep
-from app.data.people import get_people, delete_person, create_person
+from app.data.people import (
+    get_people,
+    delete_person,
+    create_person,
+    get_person,
+    update_person,
+)
 
 router = APIRouter(prefix="/people")
 
@@ -59,6 +65,36 @@ STATES = [
 ]
 
 
+def clean_person_form(form_data: dict) -> dict:
+    return {
+        key: value.strip() or None if value is not None else None
+        for key, value in form_data.items()
+    }
+
+
+def validate_person_data(form_data: dict) -> str | None:
+    required_fields = [
+        "firstName",
+        "lastName",
+        "address",
+        "city",
+        "stateChars",
+        "zip",
+    ]
+
+    missing_fields = [
+        field for field in required_fields if not form_data.get(field)
+    ]
+
+    if missing_fields:
+        return "All required fields must be filled out."
+
+    if form_data["phone"] is None and form_data["email"] is None:
+        return "A phone number or email address is required."
+
+    return None
+
+
 @router.get("", name="people")
 @router.get("/")
 def people(request: Request, templates: TemplatesDep):
@@ -91,9 +127,8 @@ def add_person_submit(
     create_person_notes: str | None = Form(None),
 ):
 
-    form_data = {
-        key: value.strip() or None if value is not None else None
-        for key, value in {
+    form_data = clean_person_form(
+        {
             "firstName": create_person_fname,
             "lastName": create_person_lname,
             "phone": create_person_phone,
@@ -103,39 +138,18 @@ def add_person_submit(
             "stateChars": create_person_state,
             "zip": create_person_zip,
             "notes": create_person_notes,
-        }.items()
-    }
+        }
+    )
 
-    required_fields = [
-        "firstName",
-        "lastName",
-        "address",
-        "city",
-        "stateChars",
-        "zip",
-    ]
+    error = validate_person_data(form_data)
 
-    missing = [field for field in required_fields if not form_data.get(field)]
-
-    if missing:
+    if error:
         return templates.TemplateResponse(
             request=request,
             name="add-person.html",
             context={
                 "states": STATES,
-                "error": "All required fields must be filled out.",
-                "form_data": form_data,
-            },
-            status_code=400,
-        )
-
-    if form_data["phone"] is None and form_data["email"] is None:
-        return templates.TemplateResponse(
-            request=request,
-            name="add-person.html",
-            context={
-                "states": STATES,
-                "error": "A phone number or email address is required.",
+                "error": error,
                 "form_data": form_data,
             },
             status_code=400,
@@ -143,7 +157,7 @@ def add_person_submit(
 
     create_person_id = create_person(form_data)
 
-    if create_person_id:
+    if create_person_id is not None:
         return templates.TemplateResponse(
             request=request,
             name="people.html",
@@ -160,10 +174,111 @@ def add_person_submit(
         name="add-person.html",
         context={
             "states": STATES,
-            "error": "An error occured when attempting to create a new user.",
+            "error": "An error occured when attempting to create "
+            "a new person.",
             "form_data": form_data,
         },
         status_code=400,
+    )
+
+
+@router.get("/update")
+def get_person_by_id(
+    request: Request,
+    templates: TemplatesDep,
+    update_person_id: int,
+):
+    person = get_person(update_person_id)
+
+    if person is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="people.html",
+            context={
+                "people": get_people(),
+                "error": "Person with personID "
+                f"{update_person_id} was not found.",
+            },
+            status_code=404,
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="edit-person.html",
+        context={
+            "form_data": person,
+            "person_id": update_person_id,
+            "states": STATES,
+        },
+    )
+
+
+@router.post("/update")
+def update_person_submit(
+    request: Request,
+    templates: TemplatesDep,
+    update_person_id: int = Form(...),
+    update_person_fname: str = Form(...),
+    update_person_lname: str = Form(...),
+    update_person_phone: str | None = Form(None),
+    update_person_email: str | None = Form(None),
+    update_person_address: str = Form(...),
+    update_person_city: str = Form(...),
+    update_person_state: str = Form(...),
+    update_person_zip: str = Form(...),
+    update_person_notes: str | None = Form(None),
+):
+
+    form_data = clean_person_form(
+        {
+            "firstName": update_person_fname,
+            "lastName": update_person_lname,
+            "phone": update_person_phone,
+            "email": update_person_email,
+            "address": update_person_address,
+            "city": update_person_city,
+            "stateChars": update_person_state,
+            "zip": update_person_zip,
+            "notes": update_person_notes,
+        }
+    )
+
+    error = validate_person_data(form_data)
+
+    if error:
+        return templates.TemplateResponse(
+            request=request,
+            name="edit-person.html",
+            context={
+                "states": STATES,
+                "error": error,
+                "form_data": form_data,
+                "person_id": update_person_id,
+            },
+            status_code=400,
+        )
+
+    if not update_person(update_person_id, form_data):
+        return templates.TemplateResponse(
+            request=request,
+            name="people.html",
+            context={
+                "people": get_people(),
+                "error": "Could not update person with personID "
+                f"{update_person_id}.",
+            },
+            status_code=409,
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="people.html",
+        context={
+            "people": get_people(),
+            "success": "Successfully updated person with personID "
+            f"{update_person_id}.",
+        },
+        status_code=200,
     )
 
 
@@ -195,5 +310,5 @@ def delete_person_by_id(
             "success": "Successfully deleted person with personID "
             f"{delete_person_id}.",
         },
-        status_code=303,
+        status_code=200,
     )
