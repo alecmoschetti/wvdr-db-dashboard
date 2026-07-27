@@ -38,6 +38,88 @@ def get_people():
     return people
 
 
+def get_person(person_id: int):
+    conn = get_db_conn()
+
+    if not conn:
+        return None
+
+    query = """
+        SELECT
+            personID,
+            firstName,
+            lastName,
+            phone,
+            email,
+            address,
+            city,
+            stateChars,
+            zip,
+            notes
+        FROM People
+        WHERE personID = %s
+    """
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute(query, (person_id,))
+    person = cursor.fetchone()
+
+    cursor.close()
+    conn.close()
+
+    return person
+
+
+def update_person(person_id: int, form_data: dict):
+    conn = get_db_conn()
+
+    if not conn:
+        return False
+
+    cursor = conn.cursor()
+
+    query = """
+            UPDATE People
+            SET 
+                firstName = %s,
+                lastName = %s,
+                phone = %s,
+                email = %s,
+                address = %s, 
+                city = %s,
+                stateChars = %s,
+                zip = %s,
+                notes = %s
+            WHERE personID = %s
+            """
+            
+    values = (
+        form_data["firstName"],
+        form_data["lastName"],
+        form_data["phone"],
+        form_data["email"],
+        form_data["address"],
+        form_data["city"],
+        form_data["stateChars"],
+        form_data["zip"],
+        form_data["notes"],
+        person_id,
+    )
+
+    try:
+        cursor.execute(query, values)
+        conn.commit()
+
+        return True
+
+    except Error:
+        return False
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
 def delete_person(person_id: int):
     conn = get_db_conn()
 
