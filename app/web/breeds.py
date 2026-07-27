@@ -1,7 +1,13 @@
 from fastapi import APIRouter, Request, Form
 
 from app.deps import TemplatesDep
-from app.data.breeds import get_breed, get_breeds, create_breed, update_breed_by_id
+from app.data.breeds import (
+    get_breed,
+    get_breeds,
+    create_breed,
+    update_breed_by_id,
+    delete_breed_by_id,
+)
 
 router = APIRouter(prefix="/breeds")
 
@@ -113,4 +119,32 @@ def update_breed(
             "form_data": form_data,
         },
         status_code=400,
+    )
+
+
+@router.post("/delete")
+def delete_breed(
+    request: Request, templates: TemplatesDep, delete_breed_id: int = Form(...)
+):
+    entries_deleted = delete_breed_by_id(delete_breed_id)
+
+    if entries_deleted:
+        return templates.TemplateResponse(
+            request=request,
+            name="breeds.html",
+            context={
+                "breeds": get_breeds(),
+                "success": f"Successfully deleted breed with breedID {delete_breed_id}",
+            },
+            status_code=200,
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="breeds.html",
+        context={
+            "breeds": get_breeds(),
+            "error": f"Failed to delet breed with breedID {delete_breed_id}",
+        },
+        status_code=409,
     )

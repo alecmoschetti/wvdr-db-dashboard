@@ -41,7 +41,7 @@
                             <td>{{ person.dateCreated }}</td>
                             {# UPDATE form #}
                             <td>
-                                <form method="post" action="/people/update" class="edit_person_form">
+                                <form method="get" action="/people/update" class="edit_person_form">
                                     <input type="hidden" name="update_person_id" value="{{ person.personID }}">
                                     <button type="submit">Edit</button>
                                 </form>

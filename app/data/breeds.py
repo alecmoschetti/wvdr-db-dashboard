@@ -108,3 +108,32 @@ def update_breed_by_id(form_data: dict):
     finally:
         cursor.close()
         conn.close()
+
+
+def delete_breed_by_id(breed_id: int) -> int:
+    """
+    Deletes a breed record from the DB and returns 1 for success
+    and 0 for failure
+    """
+    conn = get_db_conn()
+
+    if not conn:
+        return 0
+
+    cursor = conn.cursor()
+    query = """
+            DELETE FROM Breeds
+            WHERE breedID = %s
+            """
+
+    try:
+        cursor.execute(query, (breed_id,))
+        entries_deleted = cursor.rowcount
+    except Error:
+        conn.rollback()
+        return 0
+    finally:
+        cursor.close()
+        conn.close()
+
+    return entries_deleted

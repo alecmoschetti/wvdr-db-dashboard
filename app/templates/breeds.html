@@ -47,7 +47,7 @@
                                       action="/breeds/delete"
                                       onsubmit="return confirm( 'Are you sure you want to delete breed ' + '{{ breed.name }}?')"
                                       class="delete_breed_form">
-                                    <input type="hidden" name="delete_breed" value="{{ breed.breed_id }}">
+                                    <input type="hidden" name="delete_breed_id" value="{{ breed.breed_id }}">
                                     <button type="submit">Delete</button>
                                 </form>
                             </td>

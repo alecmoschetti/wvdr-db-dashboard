@@ -46,5 +46,5 @@ I.e.,
 * [MySQL Python Connector documentation](https://dev.mysql.com/doc/connector-python/en/connector-python-introduction.html)
 * [Python package & project manager - uv](https://docs.astral.sh/uv/)
 * [djLint docs for Jinja HTML formatting](https://djlint.com/)
-* [Ruff Python linter and formatter](https://docs.astral.sh/ruff/)
+* [Black Formatter docs](https://black.readthedocs.io/en/stable/usage_and_configuration/the_basics.html)
 * [FastAPI & MySQL blog post](https://tecadmin.net/working-with-python-fastapi-and-mysql/)

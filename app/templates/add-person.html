@@ -76,11 +76,8 @@
         </div>
         <div class="form-field">
             <label for="create_person_notes">Additional Notes:</label>
-            <textarea name="create_person_notes"
-                      id="create_person_notes"
-                      rows="4"
-                      placeholder="Enter any additional notes"
-                      value="{{ form_data.notes | default('', true) }}"></textarea>
+            <textarea name="create_person_notes" id="create_person_notes" rows="4" placeholder="Enter any additional notes">
+      {{ form_data.notes | default('', true) }}</textarea>
         </div>
         <input type="submit">
     </form>
