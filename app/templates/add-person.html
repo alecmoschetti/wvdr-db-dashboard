@@ -78,8 +78,8 @@
       name="create_person_notes"
       id="create_person_notes"
       rows="4"
-      placeholder="Enter any additional notes"
-      value="{{ form_data.notes | default('', true) }}"></textarea>
+      placeholder="Enter any additional notes">
+      {{ form_data.notes | default('', true) }}"></textarea>
   </div>
 
   <input type="submit">
