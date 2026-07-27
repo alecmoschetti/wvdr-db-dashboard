@@ -1,94 +1,65 @@
 {% extends "base.html" %}
-
 {% block title %}People{% endblock %}
-
 {% block content %}
-<h2>People</h2>
-
-<div class="page-actions">
-  <a href="/people/create">Add Person</a>
-</div>
-
-{% if error %}
-  <p class="error-message">{{ error }}</p>
-{% endif %}
-
-{% if success %}
-  <p class="success-message">{{ success }}</p>
-{% endif %}
-
-{% if people %}
-<section>
-  <table>
-    <thead>
-      <tr>
-        {% for key in people[0].keys() %}
-        <th>{{ key }}</th>
-        {% endfor %}
-        <th></th>
-        <th></th>
-      </tr>
-    </thead>
-
-    <tbody>
-      {% for person in people %}
-      <tr>
-        <td>{{ person.personID }}</td>
-        <td>{{ person.firstName }}</td>
-        <td>{{ person.lastName }}</td>
-        <td>{{ person.phone | default('', true) }}</td>
-        <td>{{ person.email | default('', true) }}</td>
-        <td>{{ person.address }}</td>
-        <td>{{ person.city }}</td>
-        <td>{{ person.stateChars }}</td>
-        <td>{{ person.zip }}</td>
-        <td>{{ person.notes | default('', true) }}</td>
-        <td>{{ "Yes" if person.isAdopter else "No" }}</td>
-        <td>{{ "Yes" if person.isFoster else "No" }}</td>
-        <td>{{ person.dateCreated }}</td>
-
-        {# UPDATE form #}
-        <td>
-          <form
-            method="post"
-            action="/people/update"
-            class="edit_person_form">
-            <input
-              type="hidden"
-              name="update_person_id"
-              value="{{ person.personID }}">
-
-            <button type="submit">
-              Edit
-            </button>
-
-          </form>
-        </td>
-        {# DELETE form #}
-        <td>
-          <form
-            method="post"
-            action="/people/delete"
-            onsubmit="return confirm(
-                'Are you sure you want to delete user ' +
-                '{{person.firstName}} {{ person.lastName }}?')"
-            class="delete_person_form">
-            <input
-              type="hidden"
-              name="delete_person_id"
-              value="{{ person.personID }}">
-
-            <button type="submit">
-              Delete
-            </button>
-
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</section>
-{% endif %}
-
+    <h2>People</h2>
+    <div class="page-actions">
+        <a href="/people/create">Add Person</a>
+    </div>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    {% if success %}
+        <p class="success-message">{{ success }}</p>
+    {% endif %}
+    {% if people %}
+        <section>
+            <table>
+                <thead>
+                    <tr>
+                        {% for key in people[0].keys() %}
+                            <th>{{ key }}</th>
+                        {% endfor %}
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for person in people %}
+                        <tr>
+                            <td>{{ person.personID }}</td>
+                            <td>{{ person.firstName }}</td>
+                            <td>{{ person.lastName }}</td>
+                            <td>{{ person.phone | default('', true) }}</td>
+                            <td>{{ person.email | default('', true) }}</td>
+                            <td>{{ person.address }}</td>
+                            <td>{{ person.city }}</td>
+                            <td>{{ person.stateChars }}</td>
+                            <td>{{ person.zip }}</td>
+                            <td>{{ person.notes | default('', true) }}</td>
+                            <td>{{ "Yes" if person.isAdopter else "No" }}</td>
+                            <td>{{ "Yes" if person.isFoster else "No" }}</td>
+                            <td>{{ person.dateCreated }}</td>
+                            {# UPDATE form #}
+                            <td>
+                                <form method="post" action="/people/update" class="edit_person_form">
+                                    <input type="hidden" name="update_person_id" value="{{ person.personID }}">
+                                    <button type="submit">Edit</button>
+                                </form>
+                            </td>
+                            {# DELETE form #}
+                            <td>
+                                <form method="post"
+                                      action="/people/delete"
+                                      onsubmit="return confirm( 'Are you sure you want to delete user ' + '{{ person.firstName }} {{ person.lastName }}?')"
+                                      class="delete_person_form">
+                                    <input type="hidden" name="delete_person_id" value="{{ person.personID }}">
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
 {% endblock %}

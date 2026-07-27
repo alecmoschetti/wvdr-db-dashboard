@@ -1,17 +1,26 @@
 {% extends "base.html" %}
-
 {% block title %}Breeds{% endblock %}
-
 {% block content %}
-<h2>Breeds</h2>
-
-<section>
-  <ul>
-    {% for breed in breeds %}
-    <li>{{ breed.name }}</li>
-    {% else %}
-    <li>No breeds to display.</li>
-    {% endfor %}
-  </ul>
-</section>
+    <h2>Breeds</h2>
+    <div class="page-actions">
+        <a href="/breeds/create">Add Breed</a>
+    </div>
+    <section>
+        <div class="select-search">
+            <label for="breed-select">Choose a breed:</label>
+            <select name="breeds" id="breed-select">
+                <option>--Please choose a breed--</option>
+                {% for breed in breeds %}
+                    <option value="{{ breed.id }}">{{ breed.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <ul>
+            {% for breed in breeds %}
+                <li>{{ breed.name }}</li>
+            {% else %}
+                <li>No breeds to display.</li>
+            {% endfor %}
+        </ul>
+    </section>
 {% endblock %}
