@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Request, Form
-from fastapi.responses import RedirectResponse
 
 from app.deps import TemplatesDep
 from app.data.people import get_people, delete_person
