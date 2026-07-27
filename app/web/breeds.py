@@ -29,7 +29,7 @@ def add_breed_page(request: Request, templates: TemplatesDep):
 
 @router.post("/create")
 def add_breed(request: Request, templates: TemplatesDep, breedname: str = Form(...)):
-    breedname = breedname.strip().capitalize()
+    breedname = breedname.strip().title()
 
     form_data = {"breedname": breedname}
 
@@ -84,7 +84,7 @@ def update_breed_page(request: Request, templates: TemplatesDep, breed_id: int):
 def update_breed(
     request: Request, templates: TemplatesDep, breed_id: int, breedname: str = Form(...)
 ):
-    breedname = breedname.strip().capitalize()
+    breedname = breedname.strip().title()
     form_data = {"breed_id": breed_id, "breedname": breedname}
 
     if not breedname:
