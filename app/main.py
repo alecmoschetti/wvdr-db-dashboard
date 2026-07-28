@@ -2,7 +2,15 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
 from app.deps import TemplatesDep
-from app.web import breeds, people, dogs, fosters, adopters, adoptions
+from app.web import (
+    breeds,
+    people,
+    dogs,
+    fosters,
+    adopters,
+    adoptions,
+    fosterdogs,
+)
 
 app = FastAPI()
 
@@ -14,6 +22,7 @@ app.include_router(dogs.router)
 app.include_router(fosters.router)
 app.include_router(adopters.router)
 app.include_router(adoptions.router)
+app.include_router(fosterdogs.router)
 
 
 @app.get("/", name="landing")

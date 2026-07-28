@@ -20,6 +20,7 @@
                 <th>{{ key }}</th>
                 {% endfor %}
                 <th></th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -35,7 +36,7 @@
                 <td>{{ adoption.adoptionDate | default('', true) }}</td>
                 <td>{{ adoption.returnDate | default('', true) }}</td>
                 <td>{{ adoption.returnReason | default('', true) }}</td>
-            
+
                 {# UPDATE form #}
                 <td>
                     <form method="get" action="/adoptions/update"
@@ -45,7 +46,14 @@
                         <button type="submit">Edit</button>
                     </form>
                 </td>
-             
+
+                <td>
+                    {% if adoption.returnDate %}
+                    Returned
+                    {% else %}
+                    <button type="submit">Return Dog</button>
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
