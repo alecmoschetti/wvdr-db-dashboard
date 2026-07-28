@@ -7,8 +7,16 @@ requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.140.0",
     "mysql-connector-python>=9.7.0",
-    "ruff>=0.16.0",
 ]
 
 [tool.setuptools.packages.find]
 where = ["."]
+
+[dependency-groups]
+dev = [
+    "black>=26.5.1",
+    "djlint>=1.42.3",
+]
+
+[tool.djlint]
+profile = "jinja"

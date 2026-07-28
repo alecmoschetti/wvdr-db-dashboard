@@ -92,7 +92,7 @@ def update_person(person_id: int, form_data: dict):
                 notes = %s
             WHERE personID = %s
             """
-            
+
     values = (
         form_data["firstName"],
         form_data["lastName"],

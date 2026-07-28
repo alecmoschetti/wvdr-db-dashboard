@@ -1,52 +1,56 @@
 {% extends "base.html" %}
-
 {% block title %}Dogs{% endblock %}
-
 {% block content %}
-<h2>Dogs</h2>
-
-<section>
-<table>
-    <thead>
-        <tr>
-            {% for key in dogs[0].keys() %}
-            <th>{{ key }}</th>
-            {% endfor %}
-            <th></th>
-        </tr>
-    </thead>
-
-    <tbody>
-        {% for dog in dogs %}
-        <tr>
-            <td>{{ dog.dogID }}</td>
-            <td>{{ dog.dogName }}</td>
-            <td>{{ dog.gender }}</td>
-            <td>{{ dog.dateOfBirth}}</td>
-            <td>{{ dog.primaryBreed }}</td>
-            <td>{{ dog.secondaryBreed | default('', true) }}</td>
-
-            {# DELETE form #}
-            <td>
-              <form id="delete_dog_form">
-                <input 
-                  type="hidden" 
-                  name="delete_dog_id" 
-                  value="{{ dog.dogID }}">
-                <input 
-                  type="hidden" 
-                  name="delete_dogName" 
-                  value="{{ dog.dogName }}">
-                
-                <button type="submit">
-                        Delete
-                </button>
-                
-              </form>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-</section>
+    <h2>Dogs</h2>
+    <div class="page-actions">
+        <a href="/dogs/create">Add Dog</a>
+    </div>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% elif success %}
+        <p class="success-message">{{ success }}</p>
+    {% endif %}
+    <section>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th>Date of Birth</th>
+                    <th>Primary Breed</th>
+                    <th>Secondary Breed</th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dog in dogs %}
+                    <tr>
+                        <td>{{ dog.dogID }}</td>
+                        <td>{{ dog.dogName }}</td>
+                        <td>{{ dog.gender }}</td>
+                        <td>{{ dog.dateOfBirth }}</td>
+                        <td>{{ dog.primaryBreed }}</td>
+                        <td>{{ dog.secondaryBreed | default('', true) }}</td>
+                        {# UPDATE link #}
+                        <td>
+                            <a href="/dogs/update/{{ dog.dogID }}">Edit</a>
+                        </td>
+                        {# DELETE form #}
+                        <td>
+                            <form method="post"
+                                  action="/dogs/delete"
+                                  onsubmit="return confirm('Are you sure you want to delete dog ' + '{{ dog.dogName }}?')"
+                                  id="delete_dog_form"
+                                  class="delete_dog_form">
+                                <input type="hidden" name="delete_dog_id" value="{{ dog.dogID }}">
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
 {% endblock %}

@@ -18,6 +18,15 @@ and using the `uv` package and virtual environment manager.
 Simply install `uv` and run `uv sync` after cloning the repository to 
 create a Python virtual environment with all the needed project dependencies.
 
+### Formatting
+
+For formatting Jinja2 templates, use the `djlint` tool,
+a development dependency.
+
+```bash
+djlint app/templates/ --reformat --profile jinja
+```
+
 ## `.env`
 
 Create a `.env` file at the root of the repository and put the corresponding
@@ -36,5 +45,6 @@ I.e.,
 * [Jinja2 documentation](https://jinja.palletsprojects.com/en/stable)
 * [MySQL Python Connector documentation](https://dev.mysql.com/doc/connector-python/en/connector-python-introduction.html)
 * [Python package & project manager - uv](https://docs.astral.sh/uv/)
-* [Ruff Python linter and formatter](https://docs.astral.sh/ruff/)
+* [djLint docs for Jinja HTML formatting](https://djlint.com/)
+* [Black Formatter docs](https://black.readthedocs.io/en/stable/usage_and_configuration/the_basics.html)
 * [FastAPI & MySQL blog post](https://tecadmin.net/working-with-python-fastapi-and-mysql/)

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Update Breed{% endblock %}
+{% block content %}
+    <h2>Update Breed</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    <form action="/breeds/update/{{ form_data.breed_id }}"
+          method="POST"
+          class="cuForm"
+          id="update_breed_form">
+        <div class="form-field">
+            <label for="breedname">Breed Name:</label>
+            <input type="text"
+                   name="breedname"
+                   id="update_breedname"
+                   value="{{ form_data.breedname }}"
+                   required>
+        </div>
+        <input type="submit" value="Submit">
+    </form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Add Breed{% endblock %}
+{% block content %}
+    <h2>Add Breed</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    <form action="/breeds/create"
+          method="POST"
+          class="cuForm"
+          id="create_breed_form">
+        <div class="form-field">
+            <label for="breedname">Breed Name:</label>
+            <input type="text"
+                   name="breedname"
+                   id="create_breedname"
+                   value="{{ form_data.breedname | default('', true) }}"
+                   required>
+        </div>
+        <input type="submit" value="Submit">
+    </form>
+{% endblock %}

@@ -15,6 +15,7 @@ MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD")
 MYSQL_DB = os.getenv("MYSQL_DB")
 # Might need a PORT variable here in the future
 
+
 def get_db_conn():
     """
     Create and return a connection object which holds the MySQL server connection
@@ -29,17 +30,18 @@ def get_db_conn():
             user=MYSQL_USER,
             password=MYSQL_PASSWORD,
             database=MYSQL_DB,
-            autocommit=True
+            autocommit=True,
         )
     except mysql.connector.Error as err:
         if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
             print("[DB CONNECTION ERROR] Incorrect username or password")
         elif err.errno == errorcode.ER_BAD_DB_ERROR:
-            print("[DB CONNECTION ERROR] No db found") 
+            print("[DB CONNECTION ERROR] No db found")
         else:
             print(err)
 
         return None
+
 
 def reset_db():
     """

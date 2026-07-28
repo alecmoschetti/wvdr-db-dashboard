@@ -1,17 +1,60 @@
 {% extends "base.html" %}
-
 {% block title %}Breeds{% endblock %}
-
 {% block content %}
-<h2>Breeds</h2>
-
-<section>
-  <ul>
-    {% for breed in breeds %}
-    <li>{{ breed.name }}</li>
-    {% else %}
-    <li>No breeds to display.</li>
-    {% endfor %}
-  </ul>
-</section>
+    <h2>Breeds</h2>
+    <div class="page-actions">
+        <a href="/breeds/create">Add Breed</a>
+    </div>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% elif success %}
+        <p class="success-message">{{ success }}</p>
+    {% endif %}
+    {% if breeds %}
+        <section>
+            <div class="select-search">
+                {# This select does nothing right now, but placeholder for later #}
+                <label for="breed-select">Choose a breed:</label>
+                <select name="breeds" id="breed-select">
+                    <option>--Please choose a breed--</option>
+                    {% for breed in breeds %}
+                        <option value="{{ breed.breedID }}">{{ breed.breedName }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Breed ID</th>
+                        <th>Breed Name</th>
+                        {# Empty th elements to match edit and delete cells #}
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for breed in breeds %}
+                        <tr>
+                            <td>{{ breed.breedID }}</td>
+                            <td>{{ breed.breedName }}</td>
+                            {# UPDATE link #}
+                            <td>
+                                <a href="/breeds/update/{{ breed.breedID }}">Edit</a>
+                            </td>
+                            {# DELETE form #}
+                            <td>
+                                <form method="post"
+                                      action="/breeds/delete"
+                                      onsubmit="return confirm( 'Are you sure you want to delete breed ' + '{{ breed.breedName }}?')"
+                                      class="delete_breed_form">
+                                    <input type="hidden" name="delete_breed_id" value="{{ breed.breedID }}">
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
 {% endblock %}

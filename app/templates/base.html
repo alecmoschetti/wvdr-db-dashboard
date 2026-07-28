@@ -1,28 +1,26 @@
 <! -- The base template html file that all html files inherit from-->
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{% block title %}Willamette Valley Dog Rescue{% endblock %}</title>
-    <link href="{{ url_for('static', path='/style.css') }}" rel="stylesheet" />
-  </head>
-  <body>
-    <header>
-      <h1>WVDR</h1>
-
-          <nav>
-            <a href="{{ url_for('landing') }}">Home</a>
-            <a href="{{ url_for('breeds') }}">Breeds</a>
-            <a href="{{ url_for('dogs') }}">Dogs</a>
-            <a href="{{ url_for('people') }}">People</a>
-        </nav>
-    </header>
-
-    {% block content %}{% endblock %}
-
-    <footer>
-      <p>Example footer</p>
-    </footer>
-  </body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width" />
+        <title>{% block title %}Willamette Valley Dog Rescue{% endblock %}</title>
+        <link href="{{ url_for('static', path='/style.css') }}" rel="stylesheet" />
+    </head>
+    <body>
+        <header>
+            <h1>WVDR</h1>
+            <nav>
+                <a href="{{ url_for('landing') }}">Home</a>
+                <a href="{{ url_for('breeds') }}">Breeds</a>
+                <a href="{{ url_for('dogs') }}">Dogs</a>
+                <a href="{{ url_for('people') }}">People</a>
+                <a href="{{ url_for('fosters') }}">Fosters</a>
+                <a href="{{ url_for('adopters') }}">Adopters</a>
+                {#                <a href="{{ url_for('dogs-in-foster') }}">Dogs In Foster</a>#}
+                {#                <a href="{{ url_for('adoptions') }}">Adoptions</a>#}
+            </nav>
+        </header>
+        {% block content %}{% endblock %}
+    </body>
 </html>

@@ -1,93 +1,85 @@
 {% extends "base.html" %}
-
 {% block title %}Edit Person{% endblock %}
-
 {% block content %}
-<h2>Edit Person</h2>
-
-{% if error %}
-<p class="error-message">{{ error }}</p>
-{% endif %}
-
-<form method="POST" class="cuForm" id="update_person_form"
-  action="/people/update">
-  <div class="form-field">
-    <label for="update_person_fname">First Name: </label>
-    <input type="text" name="update_person_fname" id="update_person_fname"
-      value="{{ form_data.firstName | default('', true) }}" required>
-  </div>
-
-  <div class="form-field">
-    <label for="update_person_lname">Last Name: </label>
-    <input type="text" name="update_person_lname" id="update_person_lname"
-      value="{{ form_data.lastName | default('', true) }}"
-      required>
-  </div>
-
-  <div class="form-field">
-    <label for="update_person_phone">Phone: </label>
-    <input type="text" name="update_person_phone" id="update_person_phone"
-      value="{{ form_data.phone | default('', true) }}">
-  </div>
-
-  <div class="form-field">
-    <label for="update_person_email">E-mail: </label>
-    <input type="email" name="update_person_email" id="update_person_email"
-      value="{{ form_data.email | default('', true) }}">
-  </div>
-
-  <div class="form-field">
-    <label for="update_person_address">Address: </label>
-    <input type="text" name="update_person_address" id="update_person_address"
-      value="{{ form_data.address | default('', true) }}"
-      required>
-  </div>
-
-  <div class="form-field">
-    <label for="update_person_city">City: </label>
-    <input type="text" name="update_person_city" id="update_person_city"
-      value="{{ form_data.city | default('', true) }}"
-      required>
-  </div>
-
-  <div class="form-field">
-    <label for="update_person_state">State: </label>
-    <select name="update_person_state" id="update_person_state" required>
-      {% for abbreviation, state in states %}
-      <option
-        value="{{ abbreviation }}"
-        {% if form_data.stateChars | default("OR") == abbreviation %}
-        selected
-        {% endif %}>
-        {{ state }}
-      </option>
-      {% endfor %}
-    </select>
-  </div>
-
-  <div class="form-field">
-    <label for="update_person_zip">Zip Code: </label>
-    <input type="text" name="update_person_zip" id="update_person_zip"
-      value="{{ form_data.zip | default('', true) }}"
-      required>
-  </div>
-
-  <div class="form-field">
-    <label for="update_person_notes">Additional Notes:</label>
-    <textarea
-      name="update_person_notes"
-      id="update_person_notes"
-      rows="4"
-      placeholder="Enter any additional notes">
+    <h2>Edit Person</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    <form method="POST"
+          class="cuForm"
+          id="update_person_form"
+          action="/people/update">
+        <div class="form-field">
+            <label for="update_person_fname">First Name:</label>
+            <input type="text"
+                   name="update_person_fname"
+                   id="update_person_fname"
+                   value="{{ form_data.firstName | default('', true) }}"
+                   required>
+        </div>
+        <div class="form-field">
+            <label for="update_person_lname">Last Name:</label>
+            <input type="text"
+                   name="update_person_lname"
+                   id="update_person_lname"
+                   value="{{ form_data.lastName | default('', true) }}"
+                   required>
+        </div>
+        <div class="form-field">
+            <label for="update_person_phone">Phone:</label>
+            <input type="text"
+                   name="update_person_phone"
+                   id="update_person_phone"
+                   value="{{ form_data.phone | default('', true) }}">
+        </div>
+        <div class="form-field">
+            <label for="update_person_email">E-mail:</label>
+            <input type="email"
+                   name="update_person_email"
+                   id="update_person_email"
+                   value="{{ form_data.email | default('', true) }}">
+        </div>
+        <div class="form-field">
+            <label for="update_person_address">Address:</label>
+            <input type="text"
+                   name="update_person_address"
+                   id="update_person_address"
+                   value="{{ form_data.address | default('', true) }}"
+                   required>
+        </div>
+        <div class="form-field">
+            <label for="update_person_city">City:</label>
+            <input type="text"
+                   name="update_person_city"
+                   id="update_person_city"
+                   value="{{ form_data.city | default('', true) }}"
+                   required>
+        </div>
+        <div class="form-field">
+            <label for="update_person_state">State:</label>
+            <select name="update_person_state" id="update_person_state" required>
+                {% for abbreviation, state in states %}
+                    <option value="{{ abbreviation }}"
+                            {% if form_data.stateChars | default("OR") == abbreviation %} selected {% endif %}>
+                        {{ state }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="update_person_zip">Zip Code:</label>
+            <input type="text"
+                   name="update_person_zip"
+                   id="update_person_zip"
+                   value="{{ form_data.zip | default('', true) }}"
+                   required>
+        </div>
+        <div class="form-field">
+            <label for="update_person_notes">Additional Notes:</label>
+            <textarea name="update_person_notes" id="update_person_notes" rows="4" placeholder="Enter any additional notes">
     {{ form_data.notes | default('', true) }}</textarea>
-  </div>
-
-  <input
-    type="hidden"
-    name="update_person_id"
-    value="{{ person_id }}">
-
-  <input type="submit">
-</form>
-
+        </div>
+        <input type="hidden" name="update_person_id" value="{{ person_id }}">
+        <input type="submit">
+    </form>
 {% endblock %}

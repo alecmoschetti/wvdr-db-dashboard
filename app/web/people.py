@@ -82,9 +82,7 @@ def validate_person_data(form_data: dict) -> str | None:
         "zip",
     ]
 
-    missing_fields = [
-        field for field in required_fields if not form_data.get(field)
-    ]
+    missing_fields = [field for field in required_fields if not form_data.get(field)]
 
     if missing_fields:
         return "All required fields must be filled out."
@@ -174,8 +172,7 @@ def add_person_submit(
         name="add-person.html",
         context={
             "states": STATES,
-            "error": "An error occured when attempting to create "
-            "a new person.",
+            "error": "An error occured when attempting to create " "a new person.",
             "form_data": form_data,
         },
         status_code=400,
@@ -196,8 +193,7 @@ def get_person_by_id(
             name="people.html",
             context={
                 "people": get_people(),
-                "error": "Person with personID "
-                f"{update_person_id} was not found.",
+                "error": "Person with personID " f"{update_person_id} was not found.",
             },
             status_code=404,
         )
