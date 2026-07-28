@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Adopters{% endblock %}
+{% block content %}
+    <h2>Adopters</h2>
+    <div class="page-actions">
+        <a href="/adopters/create">Add Adopter</a>
+    </div>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    {% if success %}
+        <p class="success-message">{{ success }}</p>
+    {% endif %}
+    {% if adopters %}
+        <section>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Adopter ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>City</th>
+                        <th>State</th>
+                        <th>Zip</th>
+                        <th>Dog Size Preference</th>
+                        <th>Date Registered</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for adopter in adopters %}
+                        <tr>
+                            <td>{{ adopter.adopterID }}</td>
+                            <td>{{ adopter.firstName }}</td>
+                            <td>{{ adopter.lastName }}</td>
+                            <td>{{ adopter.phone | default('', true) }}</td>
+                            <td>{{ adopter.email | default('', true) }}</td>
+                            <td>{{ adopter.address }}</td>
+                            <td>{{ adopter.city }}</td>
+                            <td>{{ adopter.stateChars }}</td>
+                            <td>{{ adopter.zip }}</td>
+                            <td>{{ adopter.dogSizePreference }}</td>
+                            <td>{{ adopter.registrationDate }}</td>
+                            {# UPDATE link #}
+                            <td>
+                                <a href="/adopters/update/{{ adopter.adopterID }}">Edit</a>
+                            </td>
+                            {# DELETE form #}
+                            <td>
+                                <form method="post"
+                                      action="/adopters/delete"
+                                      onsubmit="return confirm( 'Are you sure you want to delete user ' + '{{ adopter.firstName }} {{ adopter.lastName }}?')"
+                                      class="delete_adopters_form">
+                                    <input type="hidden"
+                                           name="delete_adopter_id"
+                                           value="{{ adopter.adopterID }}">
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+{% endblock %}

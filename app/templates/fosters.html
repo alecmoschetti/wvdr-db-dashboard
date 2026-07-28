@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Fosters{% endblock %}
+{% block content %}
+    <h2>Fosters</h2>
+    <div class="page-actions">
+        <a href="/fosters/create">Add Foster</a>
+    </div>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    {% if success %}
+        <p class="success-message">{{ success }}</p>
+    {% endif %}
+    {% if fosters %}
+        <section>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Foster ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>City</th>
+                        <th>State</th>
+                        <th>Zip</th>
+                        <th>Is Active</th>
+                        <th>Dog Size Preference</th>
+                        <th>Date Registered</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for foster in fosters %}
+                        <tr>
+                            <td>{{ foster.fosterID }}</td>
+                            <td>{{ foster.firstName }}</td>
+                            <td>{{ foster.lastName }}</td>
+                            <td>{{ foster.phone | default('', true) }}</td>
+                            <td>{{ foster.email | default('', true) }}</td>
+                            <td>{{ foster.address }}</td>
+                            <td>{{ foster.city }}</td>
+                            <td>{{ foster.stateChars }}</td>
+                            <td>{{ foster.zip }}</td>
+                            <td>{% if foster.isActive %}Yes{% else %}No{% endif %}</td>
+                            <td>{{ foster.dogSizePreference }}</td>
+                            <td>{{ foster.registrationDate }}</td>
+                            {# UPDATE form #}
+                            <td>
+                                <a href="/fosters/update/{{ foster.fosterID }}">Edit</a>
+                            </td>
+                            {# DELETE form #}
+                            <td>
+                                <form method="post"
+                                      action="/fosters/delete"
+                                      onsubmit="return confirm( 'Are you sure you want to delete user ' + '{{ foster.firstName }} {{ foster.lastName }}?')"
+                                      class="delete_fosters_form">
+                                    <input type="hidden" name="delete_foster_id" value="{{ foster.personID }}">
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+{% endblock %}
