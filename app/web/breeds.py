@@ -68,26 +68,40 @@ def add_breed(request: Request, templates: TemplatesDep, breedname: str = Form(.
     )
 
 
-@router.get("/update/{breed_id}")
-def update_breed_page(request: Request, templates: TemplatesDep, breed_id: int):
-    breed = get_breed(breed_id)
+@router.get("/update")
+def update_breed_page(request: Request, templates: TemplatesDep, update_breed_id: int):
+    breed = get_breed(update_breed_id)
+
+    if breed is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="breeds.html",
+            context={
+                "breeds": get_breeds(),
+                "error": f"Breed with breedID {update_breed_id} was not found.",
+            },
+        )
+
     return templates.TemplateResponse(
         request=request,
         name="update-breed.html",
         context={
-            "form_data": {"breed_id": breed["breedID"], "breedname": breed["breedName"]}
+            "form_data": {"breedID": breed["breedID"], "breedName": breed["breedName"]}
         },
     )
 
 
-@router.post("/update/{breed_id}")
+@router.post("/update")
 def update_breed(
-    request: Request, templates: TemplatesDep, breed_id: int, breedname: str = Form(...)
+    request: Request,
+    templates: TemplatesDep,
+    breed_id: int = Form(...),
+    breed_name: str = Form(...),
 ):
-    breedname = breedname.strip().title()
-    form_data = {"breed_id": breed_id, "breedname": breedname}
+    breed_name = breed_name.strip().title()
+    form_data = {"breedID": breed_id, "breedName": breed_name}
 
-    if not breedname:
+    if not breed_name:
         return templates.TemplateResponse(
             request=request,
             name="update-breed.html",
@@ -98,27 +112,25 @@ def update_breed(
             status_code=400,
         )
 
-    updated_breed = update_breed_by_id(form_data)
-
-    if updated_breed:
+    if not update_breed_by_id(form_data):
         return templates.TemplateResponse(
             request=request,
-            name="breeds.html",
+            name="update-breed.html",
             context={
-                "breeds": get_breeds(),
-                "success": "Successfully updated breed.",
+                "error": "An error occurred when attempting to update the selected breed.",
+                "form_data": form_data,
             },
-            status_code=200,
+            status_code=400,
         )
 
     return templates.TemplateResponse(
         request=request,
-        name="update-breed.html",
+        name="breeds.html",
         context={
-            "error": "An error occurred when attempting to update the selected breed.",
-            "form_data": form_data,
+            "breeds": get_breeds(),
+            "success": "Successfully updated breed.",
         },
-        status_code=400,
+        status_code=200,
     )
 
 
@@ -144,7 +156,7 @@ def delete_breed(
         name="breeds.html",
         context={
             "breeds": get_breeds(),
-            "error": f"Failed to delet breed with breedID {delete_breed_id}",
+            "error": f"Failed to delete breed with breedID {delete_breed_id}",
         },
         status_code=409,
     )

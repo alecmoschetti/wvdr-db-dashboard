@@ -16,7 +16,6 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Adopter ID</th>
                         <th>First Name</th>
                         <th>Last Name</th>
                         <th>Phone</th>
@@ -34,7 +33,6 @@
                 <tbody>
                     {% for adopter in adopters %}
                         <tr>
-                            <td>{{ adopter.adopterID }}</td>
                             <td>{{ adopter.firstName }}</td>
                             <td>{{ adopter.lastName }}</td>
                             <td>{{ adopter.phone | default('', true) }}</td>
@@ -47,7 +45,12 @@
                             <td>{{ adopter.registrationDate }}</td>
                             {# UPDATE link #}
                             <td>
-                                <a href="/adopters/update/{{ adopter.adopterID }}">Edit</a>
+                                <form method="get" action="/adopter/update" class="edit_adopter_form">
+                                    <input type="hidden"
+                                           name="update_adopter_id"
+                                           value="{{ adopter.adopterID | string }}" />
+                                    <button type="submit">Edit</button>
+                                </form>
                             </td>
                             {# DELETE form #}
                             <td>

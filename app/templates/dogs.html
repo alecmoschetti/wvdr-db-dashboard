@@ -14,7 +14,6 @@
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
                     <th>Name</th>
                     <th>Gender</th>
                     <th>Date of Birth</th>
@@ -27,15 +26,17 @@
             <tbody>
                 {% for dog in dogs %}
                     <tr>
-                        <td>{{ dog.dogID }}</td>
                         <td>{{ dog.dogName }}</td>
                         <td>{{ dog.gender }}</td>
                         <td>{{ dog.dateOfBirth }}</td>
                         <td>{{ dog.primaryBreed }}</td>
                         <td>{{ dog.secondaryBreed | default('', true) }}</td>
-                        {# UPDATE link #}
+                        {# UPDATE form #}
                         <td>
-                            <a href="/dogs/update/{{ dog.dogID }}">Edit</a>
+                            <form method="get" action="/dogs/update" class="edit_dog_form">
+                                <input type="hidden" name="update_dog_id" value="{{ dog.dogID | string }}" />
+                                <button type="submit">Edit</button>
+                            </form>
                         </td>
                         {# DELETE form #}
                         <td>

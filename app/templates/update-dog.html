@@ -5,7 +5,7 @@
     {% if error %}
         <p class="error-message">{{ error }}</p>
     {% endif %}
-    <form action="/dogs/update/{{ form_data.dogID }}"
+    <form action="/dogs/update"
           method="POST"
           class="cuForm"
           id="update_breed_form">
@@ -56,6 +56,7 @@
                 {% endfor %}
             </select>
         </div>
+        <input type="hidden" name="dog_id" value="{{ form_data.dogID | string }}" />
         <input type="submit" value="Submit">
     </form>
 {% endblock %}

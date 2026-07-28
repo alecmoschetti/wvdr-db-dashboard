@@ -105,10 +105,20 @@ def add_dog(
     )
 
 
-@router.get("/update/{dog_id}")
-def update_dog_page(request: Request, templates: TemplatesDep, dog_id: int):
-    dog = get_dog(dog_id)
-    print(dog)
+@router.get("/update")
+def update_dog_page(request: Request, templates: TemplatesDep, update_dog_id: int):
+    dog = get_dog(update_dog_id)
+
+    if dog is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="dogs.html",
+            context={
+                "dogs": get_dogs(),
+                "error": f"Dog with dogID {update_dog_id} was not found.",
+            },
+        )
+
     return templates.TemplateResponse(
         request=request,
         name="update-dog.html",
@@ -116,11 +126,11 @@ def update_dog_page(request: Request, templates: TemplatesDep, dog_id: int):
     )
 
 
-@router.post("/update/{dog_id}")
+@router.post("/update")
 def update_dog(
     request: Request,
     templates: TemplatesDep,
-    dog_id: int,
+    dog_id: int = Form(...),
     dogName: str = Form(...),
     gender: str = Form(...),
     dateOfBirth: str = Form(...),
@@ -141,7 +151,7 @@ def update_dog(
     if dob_error:
         return templates.TemplateResponse(
             request=request,
-            name="add-dog.html",
+            name="update-dog.html",
             context={
                 "error": dob_error,
                 "form_data": dog,
@@ -151,29 +161,27 @@ def update_dog(
             status_code=400,
         )
 
-    updated_dog_id = update_dog_by_id(dog_id, dog)
-
-    if updated_dog_id:
+    if not update_dog_by_id(dog_id, dog):
         return templates.TemplateResponse(
             request=request,
-            name="dogs.html",
+            name="update-dog.html",
             context={
-                "dogs": get_dogs(),
-                "success": "Successfully updated dog.",
+                "error": "An error occurred when attempting to update the selected dog.",
+                "form_data": dog,
+                "breeds": get_breeds(),
+                "today": TODAY,
             },
-            status_code=200,
+            status_code=400,
         )
 
     return templates.TemplateResponse(
         request=request,
-        name="update-dog.html",
+        name="dogs.html",
         context={
-            "error": "An error occurred when attempting to update the selected dog.",
-            "form_data": dog,
-            "breeds": get_breeds(),
-            "today": TODAY,
+            "dogs": get_dogs(),
+            "success": "Successfully updated dog.",
         },
-        status_code=400,
+        status_code=200,
     )
 
 
