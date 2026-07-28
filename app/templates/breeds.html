@@ -25,7 +25,6 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Breed ID</th>
                         <th>Breed Name</th>
                         {# Empty th elements to match edit and delete cells #}
                         <th></th>
@@ -35,11 +34,15 @@
                 <tbody>
                     {% for breed in breeds %}
                         <tr>
-                            <td>{{ breed.breedID }}</td>
                             <td>{{ breed.breedName }}</td>
-                            {# UPDATE link #}
+                            {# UPDATE form #}
                             <td>
-                                <a href="/breeds/update/{{ breed.breedID }}">Edit</a>
+                                <form method="get" action="/breeds/update" class="edit_breeds_form">
+                                    <input type="hidden"
+                                           name="update_breed_id"
+                                           value="{{ breed.breedID | string }}" />
+                                    <button type="submit">Edit</button>
+                                </form>
                             </td>
                             {# DELETE form #}
                             <td>

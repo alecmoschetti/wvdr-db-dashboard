@@ -5,18 +5,21 @@
     {% if error %}
         <p class="error-message">{{ error }}</p>
     {% endif %}
-    <form action="/breeds/update/{{ form_data.breed_id }}"
+    <form action="/breeds/update"
           method="POST"
           class="cuForm"
           id="update_breed_form">
         <div class="form-field">
             <label for="breedname">Breed Name:</label>
             <input type="text"
-                   name="breedname"
+                   name="breed_name"
                    id="update_breedname"
-                   value="{{ form_data.breedname }}"
+                   value="{{ form_data.breedName }}"
                    required>
         </div>
+        <input type="hidden"
+               name="breed_id"
+               value="{{ form_data.breedID | string }}" />
         <input type="submit" value="Submit">
     </form>
 {% endblock %}

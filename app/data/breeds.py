@@ -90,8 +90,8 @@ def update_breed_by_id(form_data: dict):
             """
 
     try:
-        cursor.execute(update_query, (form_data["breedname"], form_data["breed_id"]))
-        cursor.execute(get_one_query, (form_data["breed_id"],))
+        cursor.execute(update_query, (form_data["breedName"], form_data["breedID"]))
+        cursor.execute(get_one_query, (form_data["breedID"],))
         return cursor.fetchone()
     except Error:
         conn.rollback()
