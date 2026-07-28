@@ -58,17 +58,17 @@ def get_dogs():
         """
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute(query)
-    dogs = cursor.fetchall()
-
-    cursor.close()
-    conn.close()
-
-    return dogs
+    try:
+        cursor.execute(query)
+        return cursor.fetchall()
+    except Error:
+        return []
+    finally:
+        cursor.close()
+        conn.close()
 
 
 def create_dog(form_data: dict):
-    print(f"[DATA: CREATE DOG] form_data is: {form_data}")
     conn = get_db_conn()
 
     if not conn:
