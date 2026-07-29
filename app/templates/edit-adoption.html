@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Edit adoption{% endblock %}
+{% block content %}
+    <h2>Edit Adoption</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    {% if form_data.returnDate is none %}
+        <p class="info-message">
+            Note: If you wanted to return the dog, please use the Return Dog button
+            instead.
+        </p>
+    {% endif %}
+    {% if form_data %}
+        <section>
+            <table>
+                <thead>
+                    <tr>
+                        <th>adoptionID</th>
+                        <th>Adopter Name</th>
+                        <th>Phone</th>
+                        <th>E-mail</th>
+                        <th>Dog's Name</th>
+                        <th>Primary Breed</th>
+                        <th>Secondary Breed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ adoption_id }}</td>
+                        <td>{{ form_data.fullName }}</td>
+                        <td>{{ form_data.phone | default('', true) }}</td>
+                        <td>{{ form_data.email | default('', true) }}</td>
+                        <td>{{ form_data.dogName }}</td>
+                        <td>{{ form_data.primaryBreed }}</td>
+                        <td>{{ form_data.secondaryBreed | default('', true) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        <form method="POST"
+              class="cuForm"
+              id="update_adoption_form"
+              action="/adoptions/update">
+            <div class="form-field">
+                <label for="update_adoption_adoptionDate">Adoption Date:</label>
+                <input type="date"
+                       name="update_adoption_adoptionDate"
+                       id="update_adoption_adoptionDate"
+                       value="{{ form_data.adoptionDate }}"
+                       required>
+            </div>
+            {% if form_data.returnDate is not none %}
+                <div class="form-field">
+                    <label for="update_adoption_returnDate">Return Date:</label>
+                    <input type="date"
+                           name="update_adoption_returnDate"
+                           id="update_adoption_returnDate"
+                           value="{{ form_data.returnDate | default('', true) }}">
+                </div>
+                <div class="form-field">
+                    <label for="update_adoption_returnReason">Return Reason:</label>
+                    <textarea name="update_adoption_returnReason" id="update_adoption_returnReason" rows="4" placeholder="Enter the return reason here.">
+            {{- form_data.returnReason | default('', true) -}}</textarea>
+                </div>
+            {% endif %}
+            <input type="hidden" name="update_adoption_id" value="{{ adoption_id }}">
+            <input type="submit">
+        </form>
+    {% endif %}
+{% endblock %}

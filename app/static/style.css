@@ -145,6 +145,17 @@ select {
     font-weight: 600;
 }
 
+.info-message {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
 .success-message {
     margin: 1rem 0;
     padding: 1rem;
