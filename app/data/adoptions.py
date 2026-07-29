@@ -227,20 +227,20 @@ def create_adoption(form_data: dict):
             WHERE dogID = %s AND returnDate IS NULL
             );
             """
+            
+    adoption_values = (
+            form_data["dogID"],
+            form_data["adopterID"],
+            form_data["adoptionDate"],
+            form_data["dogID"],
+    )
 
     foster_query = """
         UPDATE FosterDogs
         SET endDate = %s,
-        returnReason = %s
+        reasonEnded = %s
         WHERE dogID = %s AND endDate IS NULL;
         """
-
-    adoption_values = (
-        form_data["dogID"],
-        form_data["adopterID"],
-        form_data["adoptionDate"],
-        form_data["dogID"],
-    )
 
     foster_values = (
         form_data["adoptionDate"],
