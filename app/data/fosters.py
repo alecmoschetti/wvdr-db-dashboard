@@ -17,7 +17,7 @@ def get_foster(foster_id):
                 People.firstName,
                 People.lastName
             FROM Fosters
-            LEFT JOIN People
+            JOIN People
                 ON Fosters.personID = People.personID
             WHERE fosterID = %s
             """
@@ -55,7 +55,7 @@ def get_fosters():
                 dogSizePreference,
                 registrationDate
             FROM Fosters
-            LEFT JOIN People
+            JOIN People
                 ON Fosters.personID = People.personID
             ORDER BY People.lastName ASC
             """
