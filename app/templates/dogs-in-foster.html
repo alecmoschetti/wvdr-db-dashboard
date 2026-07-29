@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dogs in Foster Care{% endblock %}
+{% block content %}
+<h2>Dogs in Foster Care</h2>
+<div class="page-actions">
+    <a href="/fosterdogs/create">Add Dog to Foster Home</a>
+</div>
+{% if error %}
+<p class="error-message">{{ error }}</p>
+{% endif %}
+{% if success %}
+<p class="success-message">{{ success }}</p>
+{% endif %}
+{% if fosterdogs %}
+<section>
+    <table>
+        <thead>
+            <tr>
+                {% for key in fosterdogs[0].keys() %}
+                <th>{{ key }}</th>
+                {% endfor %}
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fosterdog in fosterdogs %}
+            <tr>
+                <td>{{ fosterdog.fosterDogID }}</td>
+                <td>{{ fosterdog.fullName }}</td>
+                <td>{{ fosterdog.phone | default('', true) }}</td>
+                <td>{{ fosterdog.email | default('', true) }}</td>
+                <td>{{ fosterdog.dogName }}</td>
+                <td>{{ fosterdog.primaryBreed }}</td>
+                <td>{{ fosterdog.secondaryBreed | default('', true) }}</td>
+                <td>{{ fosterdog.startDate }}</td>
+                <td>{{ fosterdog.endDate | default('', true) }}</td>
+                <td>{{ fosterdog.reasonEnded | default('', true) }}</td>
+
+                {# UPDATE form #}
+                <td>
+                    <form method="get" action="/fosterdogs/update"
+                        class="edit_fosterdog_form">
+                        <input type="hidden" name="update_fosterdog_id"
+                            value="{{ fosterdog.fosterdogID }}">
+                        <button type="submit">Edit</button>
+                    </form>
+                </td>
+
+                <td>
+                    {% if fosterdog.endDate %}
+                    Returned
+                    {% else %}
+                    <button type="submit">Return Dog</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+{% endblock %}
