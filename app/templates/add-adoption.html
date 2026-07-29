@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Add Adoption{% endblock %}
+{% block content %}
+    <h2>Create Adoption Record</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    <form method="POST"
+          class="cuForm"
+          id="create_adoption_form"
+          action="/adoptions/create">
+        <div class="form-field">
+            <label for="create_adoption_dog">Dog:</label>
+            <select name="create_adoption_dog_id" id="create_adoption_dog" required>
+                <option value="" disabled selected hidden>Please select a dog.</option>
+                {% for dog in adoptable_dogs %}
+                    {% set total_months = (today.year - dog.dateOfBirth.year) * 12
+                        + today.month
+                    - dog.dateOfBirth.month %}
+                    {% if today.day < dog.dateOfBirth.day %}
+                        {% set total_months = total_months - 1 %}
+                    {% endif %}
+                    {% if total_months < 12 %}
+                        {% set age = total_months|string
+                            ~ " month"
+                        ~ ("s" if total_months != 1 else "") %}
+                    {% else %}
+                        {% set years = total_months // 12 %}
+                        {% set age = years|string
+                            ~ " year"
+                        ~ ("s" if years != 1 else "") %}
+                    {% endif %}
+                    <option value="{{ dog.dogID }}">
+                        {{ dog.dogName }} - {{
+                            dog.primaryBreed }}{% if dog.secondaryBreed %} / {{
+                            dog.secondaryBreed }}{% endif %} - {{ age }} old</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="create_adoption_adopter">Adopter:</label>
+            <select name="create_adoption_adopter_id"
+                    id="create_adoption_adopter"
+                    required>
+                <option value="" disabled selected hidden>Please select an
+                adopter.</option>
+                {% for adopter in adopters %}
+                    <option value="{{ adopter.adopterID }}">
+                        {{ adopter.firstName }} {{ adopter.lastName }} - {{
+                            adopter.email }} - {{ adopter.phone }} - {{ adopter.city }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="create_adoption_adoptionDate">Adoption Date:</label>
+            <input type="date"
+                   name="create_adoption_adoptionDate"
+                   id="create_adoption_adoptionDate"
+                   required>
+        </div>
+        <input type="submit">
+    </form>
+{% endblock %}

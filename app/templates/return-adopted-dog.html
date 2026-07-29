@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Return Adopted Dog{% endblock %}
+{% block content %}
+    <h2>Return Adopted Dog</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    {% if form_data %}
+        <section>
+            <table>
+                <thead>
+                    <tr>
+                        <th>adoptionID</th>
+                        <th>Adopter Name</th>
+                        <th>Phone</th>
+                        <th>E-mail</th>
+                        <th>Dog's Name</th>
+                        <th>Primary Breed</th>
+                        <th>Secondary Breed</th>
+                        <th>Adoption Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ adoption_id }}</td>
+                        <td>{{ form_data.fullName }}</td>
+                        <td>{{ form_data.phone | default('', true) }}</td>
+                        <td>{{ form_data.email | default('', true) }}</td>
+                        <td>{{ form_data.dogName }}</td>
+                        <td>{{ form_data.primaryBreed }}</td>
+                        <td>{{ form_data.secondaryBreed | default('', true) }}</td>
+                        <td>{{ form_data.adoptionDate }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        <form method="POST"
+              class="cuForm"
+              id="return_adoption_form"
+              action="/adoptions/return">
+            <input type="hidden" name="return_adoption_id" value="{{ adoption_id }}">
+            <input type="hidden"
+                   name="return_adoption_adoptionDate"
+                   value="{{ form_data.adoptionDate }}">
+            <div class="form-field">
+                <label for="return_adoption_returnDate">Adoption Return Date:</label>
+                <input type="date"
+                       name="return_adoption_returnDate"
+                       id="return_adoption_returnDate"
+                       required>
+            </div>
+            <div class="form-field">
+                <label for="return_adoption_returnReason">Return Reason:</label>
+                <textarea name="return_adoption_returnReason" id="return_adoption_returnReason" rows="4" placeholder="Enter the return reason if known.">
+      {{- form_data.returnReason | default('', true) -}}</textarea>
+            </div>
+            <input type="submit">
+        </form>
+    {% endif %}
+{% endblock %}

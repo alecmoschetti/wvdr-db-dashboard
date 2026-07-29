@@ -45,13 +45,18 @@
                                     <button type="submit">Edit</button>
                                 </form>
                             </td>
-                            <td>
-                                {% if adoption.returnDate %}
-                                    Returned
-                                {% else %}
-                                    <button type="submit">Return Dog</button>
-                                {% endif %}
-                            </td>
+                            {% if adoption.returnDate %}
+                                <td>Returned</td>
+                            {% else %}
+                                <td>
+                                    <form method="get" action="/adoptions/return" class="edit_adoption_form">
+                                        <input type="hidden"
+                                               name="return_adoption_id"
+                                               value="{{ adoption.adoptionID }}">
+                                        <button type="submit">Return Dog</button>
+                                    </form>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% endfor %}
                 </tbody>
