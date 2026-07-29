@@ -1,7 +1,6 @@
-import datetime
-
 from fastapi import APIRouter, Request, Form
 
+from app.core.helpers import get_today_date, validate_reg_date
 from app.deps import TemplatesDep
 from app.data.fosters import (
     get_foster,
@@ -12,19 +11,7 @@ from app.data.fosters import (
     delete_foster_by_id,
 )
 
-TODAY = datetime.date.today()
-
 router = APIRouter(prefix="/fosters")
-
-
-def validate_reg_date(reg_date: str) -> str | None:
-    """
-    Helper to validate that the passed registration date is not after today.
-    Returns None on success, error message string on failure.
-    """
-    if datetime.date.strptime(reg_date, "%Y-%m-%d") > TODAY:
-        return "Registration date cannot be after the current date."
-    return None
 
 
 @router.get("", name="fosters")
@@ -40,7 +27,11 @@ def add_foster_page(request: Request, templates: TemplatesDep):
     return templates.TemplateResponse(
         request=request,
         name="add-foster.html",
-        context={"form_data": {}, "people": get_eligible_fosters(), "today": TODAY},
+        context={
+            "form_data": {},
+            "people": get_eligible_fosters(),
+            "today": get_today_date(),
+        },
     )
 
 
@@ -68,7 +59,7 @@ def add_foster(
             context={
                 "form_data": foster,
                 "people": get_eligible_fosters(),
-                "today": TODAY,
+                "today": get_today_date(),
                 "error": reg_date_error,
             },
             status_code=400,
@@ -81,7 +72,7 @@ def add_foster(
             context={
                 "form_data": foster,
                 "people": get_eligible_fosters(),
-                "today": TODAY,
+                "today": get_today_date(),
                 "error": "An error occurred when attempting to create a new foster.",
             },
             status_code=400,
@@ -118,7 +109,7 @@ def update_foster_page(
     return templates.TemplateResponse(
         request=request,
         name="update-foster.html",
-        context={"form_data": foster, "today": TODAY},
+        context={"form_data": foster, "today": get_today_date()},
         status_code=200,
     )
 
@@ -147,7 +138,7 @@ def update_dog(
             context={
                 "form_data": foster,
                 "people": get_eligible_fosters(),
-                "today": TODAY,
+                "today": get_today_date(),
                 "error": reg_date_error,
             },
             status_code=400,
@@ -160,7 +151,7 @@ def update_dog(
             context={
                 "form_data": foster,
                 "people": get_eligible_fosters(),
-                "today": TODAY,
+                "today": get_today_date(),
                 "error": "An error occurred when attempting to update a foster.",
             },
             status_code=400,
