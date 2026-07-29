@@ -236,5 +236,40 @@ def return_dog(fosterdog_id: int, form_data: dict):
         conn.close()
 
 
-def update_fosterdog_by_id(foster_id: int, form_data: dict):
-    pass
+def update_fosterdog(fosterdog_id: int, form_data: dict):
+    conn = get_db_conn()
+
+    if not conn:
+        return False
+
+    cursor = conn.cursor()
+
+    query = """
+            UPDATE FosterDogs
+            SET
+                startDate = %s,
+                endDate = %s,
+                reasonEnded = %s
+            WHERE fosterDogID = %s;
+            """
+
+    values = (
+        form_data["startDate"],
+        form_data.get("endDate"),
+        form_data.get("reasonEnded"),
+        fosterdog_id,
+    )
+
+    try:
+        cursor.execute(query, values)
+        conn.commit()
+
+        return True
+
+    except Error:
+        conn.rollback()
+        return False
+
+    finally:
+        cursor.close()
+        conn.close()
