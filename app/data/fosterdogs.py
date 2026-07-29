@@ -35,7 +35,7 @@ def get_fosterable_dogs():
             """
 
     cursor = conn.cursor(dictionary=True)
-    
+
     try:
         cursor.execute(query)
         return cursor.fetchall()
@@ -118,6 +118,8 @@ def create_fosterdog(form_data: dict):
         );
     """
 
+    print(form_data)
+
     values = (
         form_data["fosterID"],
         form_data["dogID"],
@@ -143,6 +145,47 @@ def create_fosterdog(form_data: dict):
     except Error:
         conn.rollback()
         return None
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def return_dog(fosterdog_id: int, form_data: dict):
+    conn = get_db_conn()
+
+    if not conn:
+        return False
+
+    query = """
+            UPDATE FosterDogs
+            SET
+                endDate = %s,
+                reasonEnded = %s
+            WHERE fosterDogID = %s;
+            """
+
+    values = (
+        form_data.get("endDate"),
+        form_data.get("reasonEnded"),
+        fosterdog_id,
+    )
+
+    cursor = conn.cursor(dictionary=True)
+
+    try:
+        cursor.execute(query, values)
+
+        if cursor.rowcount == 0:
+            conn.rollback()
+            return False
+
+        conn.commit()
+        return True
+
+    except Error:
+        conn.rollback()
+        return False
 
     finally:
         cursor.close()

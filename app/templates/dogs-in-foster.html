@@ -46,9 +46,7 @@
                                 </form>
                             </td>
                             <td>
-                                {% if fosterdog.endDate %}
-                                    Returned
-                                {% else %}
+                                {% if fosterdog.endDate is none %}
                                     <button type="submit">Return Dog</button>
                                 {% endif %}
                             </td>

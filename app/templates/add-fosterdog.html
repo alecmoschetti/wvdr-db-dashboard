@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Assign Dog to Foster Home{% endblock %}
+{% block content %}
+    <h2>Assign Dog to Foster Home</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    <form method="POST"
+          class="cuForm"
+          id="create_adoption_form"
+          action="/fosterdogs/create">
+        <div class="form-field">
+            <label for="create_fosterdog_dog">Dog:</label>
+            <select name="create_fosterdog_dog_id" id="create_fosterdog_dog" required>
+                <option value="" disabled selected hidden>Please select a dog.</option>
+                {% for dog in fosterable_dogs %}
+                    {% set total_months = (today.year - dog.dateOfBirth.year) * 12
+                        + today.month
+                    - dog.dateOfBirth.month %}
+                    {% if today.day < dog.dateOfBirth.day %}
+                        {% set total_months = total_months - 1 %}
+                    {% endif %}
+                    {% if total_months < 12 %}
+                        {% set age = total_months|string
+                            ~ " month"
+                        ~ ("s" if total_months != 1 else "") %}
+                    {% else %}
+                        {% set years = total_months // 12 %}
+                        {% set age = years|string
+                            ~ " year"
+                        ~ ("s" if years != 1 else "") %}
+                    {% endif %}
+                    <option value="{{ dog.dogID }}">
+                        {{ dog.dogName }} - {{
+                            dog.primaryBreed }}{% if dog.secondaryBreed %} / {{
+                            dog.secondaryBreed }}{% endif %} - {{ age }} old</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="create_fosterdog_foster">Foster Parent:</label>
+            <select name="create_fosterdog_foster_id"
+                    id="create_fosterdog_foster"
+                    required>
+                <option value="" disabled selected hidden>Please select a foster parent.</option>
+                {% for foster in fosters %}
+                    <option value="{{ foster.fosterID }}">
+                        {{ foster.firstName }} {{ foster.lastName }} - {{
+                            foster.email }} - {{ foster.phone }} - {{ foster.city }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="create_fosterdog_startDate">Foster Date:</label>
+            <input type="date"
+                   name="create_fosterdog_startDate"
+                   id="create_fosterdog_startDate"
+                   required>
+        </div>
+        <input type="submit">
+    </form>
+{% endblock %}

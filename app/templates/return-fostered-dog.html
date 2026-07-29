@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Return Fostered Dog{% endblock %}
+{% block content %}
+    <h2>Return Fostered Dog</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    {% if form_data %}
+        <section>
+            <table>
+                <thead>
+                    <tr>
+                        <th>fosterID</th>
+                        <th>Foster Parent Name</th>
+                        <th>Phone</th>
+                        <th>E-mail</th>
+                        <th>Dog's Name</th>
+                        <th>Primary Breed</th>
+                        <th>Secondary Breed</th>
+                        <th>Foster Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ foster_id }}</td>
+                        <td>{{ form_data.fullName }}</td>
+                        <td>{{ form_data.phone | default('', true) }}</td>
+                        <td>{{ form_data.email | default('', true) }}</td>
+                        <td>{{ form_data.dogName }}</td>
+                        <td>{{ form_data.primaryBreed }}</td>
+                        <td>{{ form_data.secondaryBreed | default('', true) }}</td>
+                        <td>{{ form_data.startDate }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        <form method="POST"
+              class="cuForm"
+              id="return_adoption_form"
+              action="/fosterdogs/return">
+            <input type="hidden" name="return_fosterdog_id" value="{{ adoption_id }}">
+            <input type="hidden"
+                   name="return_fosterdog_startDate"
+                   value="{{ form_data.startDate }}">
+            <div class="form-field">
+                <label for="return_fosterdog_endDate">Fostering End Date:</label>
+                <input type="date"
+                       name="return_fosterdog_endDate"
+                       id="return_fosterdog_endDate"
+                       required>
+            </div>
+            <div class="form-field">
+                <label for="return_fosterdog_reasonEnded">Return Reason:</label>
+                <textarea name="return_fosterdog_reasonEnded" id="return_fosterdog_reasonEnded" rows="4" placeholder="Enter the return reason if known.">
+      {{- form_data.reasonEnded | default('', true) -}}</textarea>
+            </div>
+            <input type="submit">
+        </form>
+    {% endif %}
+{% endblock %}
