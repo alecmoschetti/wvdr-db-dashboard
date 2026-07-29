@@ -17,7 +17,7 @@ def get_adopter(adopter_id):
                 People.firstName,
                 People.lastName
             FROM Adopters
-            LEFT JOIN People
+            JOIN People
                 ON Adopters.personID = People.personID
             WHERE adopterID = %s
             """
