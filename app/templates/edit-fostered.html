@@ -16,7 +16,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>fosterDogID</th>
+                        <th>fostered ID</th>
                         <th>Foster Name</th>
                         <th>Phone</th>
                         <th>E-mail</th>
@@ -27,7 +27,7 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>{{ fosterdog_id }}</td>
+                        <td>{{ fostered_id }}</td>
                         <td>{{ form_data.fullName }}</td>
                         <td>{{ form_data.phone | default('', true) }}</td>
                         <td>{{ form_data.email | default('', true) }}</td>
@@ -40,31 +40,31 @@
         </section>
         <form method="POST"
               class="cuForm"
-              id="update_fosterdog_form"
-              action="/fosterdogs/update">
+              id="update_fostered_form"
+              action="/fostered/update">
             <div class="form-field">
-                <label for="update_fosterdog_startDate">Start Date:</label>
+                <label for="update_fostered_startDate">Start Date:</label>
                 <input type="date"
-                       name="update_fosterdog_startDate"
-                       id="update_fosterdog_startDate"
+                       name="update_fostered_startDate"
+                       id="update_fostered_startDate"
                        value="{{ form_data.startDate }}"
                        required>
             </div>
             {% if form_data.endDate is not none %}
                 <div class="form-field">
-                    <label for="update_fosterdog_endDate">Return Date:</label>
+                    <label for="update_fostered_endDate">Return Date:</label>
                     <input type="date"
-                           name="update_fosterdog_endDate"
-                           id="update_fosterdog_endDate"
+                           name="update_fostered_endDate"
+                           id="update_fostered_endDate"
                            value="{{ form_data.endDate | default('', true) }}">
                 </div>
                 <div class="form-field">
-                    <label for="update_fosterdog_reasonEnded">Return Reason:</label>
-                    <textarea name="update_fosterdog_reasonEnded" id="update_fosterdog_reasonEnded" rows="4" placeholder="Enter the return reason here.">
+                    <label for="update_fostered_reasonEnded">Return Reason:</label>
+                    <textarea name="update_fostered_reasonEnded" id="update_fostered_reasonEnded" rows="4" placeholder="Enter the return reason here.">
             {{- form_data.reasonEnded | default('', true) -}}</textarea>
                 </div>
             {% endif %}
-            <input type="hidden" name="update_fosterdog_id" value="{{ fosterdog_id }}">
+            <input type="hidden" name="update_fostered_id" value="{{ fostered_id }}">
             <input type="submit">
         </form>
     {% endif %}

@@ -9,7 +9,7 @@ from app.web import (
     fosters,
     adopters,
     adoptions,
-    fosterdogs,
+    fostered,
 )
 
 app = FastAPI()
@@ -22,7 +22,7 @@ app.include_router(dogs.router)
 app.include_router(fosters.router)
 app.include_router(adopters.router)
 app.include_router(adoptions.router)
-app.include_router(fosterdogs.router)
+app.include_router(fostered.router)
 
 
 @app.get("/", name="landing")

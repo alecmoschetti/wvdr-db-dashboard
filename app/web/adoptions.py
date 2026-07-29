@@ -74,8 +74,7 @@ def add_adoption_submit(
             "adoptable_dogs": get_adoptable_dogs(),
             "adopters": get_adopters(),
             "today": date.today(),
-            "error": "An error occured when attempting to execute "
-            + "the adoption.",
+            "error": "An error occured when attempting to execute " + "the adoption.",
         },
         status_code=400,
     )
@@ -168,8 +167,7 @@ def return_adoption_submit(
             name="return-adopted-dog.html",
             context={
                 "form_data": adoption,
-                "error": "A return date is required to submit "
-                + "a return reason.",
+                "error": "A return date is required to submit " + "a return reason.",
                 "adoption_id": return_adoption_id,
             },
             status_code=400,
@@ -288,8 +286,7 @@ def update_adoption_submit(
             name="edit-adoption.html",
             context={
                 "form_data": adoption,
-                "error": "A return date is required to submit "
-                + "a return reason.",
+                "error": "A return date is required to submit " + "a return reason.",
                 "adoption_id": update_adoption_id,
             },
             status_code=400,

@@ -22,7 +22,7 @@ def get_fosterable_dogs():
                 ON Dogs.secondaryBreedID = SecondaryBreed.breedID
             WHERE NOT EXISTS (
                 SELECT 1
-                FROM FosterDogs
+                FROM Fostered
                 WHERE dogID = Dogs.dogID
                 AND endDate IS NULL
             )
@@ -46,7 +46,7 @@ def get_fosterable_dogs():
         conn.close()
 
 
-def get_fosterdogs():
+def get_dogs_in_foster():
     conn = get_db_conn()
 
     if not conn:
@@ -54,23 +54,23 @@ def get_fosterdogs():
 
     query = """
             SELECT
-                FosterDogs.fosterDogID,
+                Fostered.fosteredID,
                 CONCAT(People.firstName,' ', People.lastName) AS fullName,
                 People.phone,
                 People.email,
                 Dogs.dogName,
                 PrimaryBreed.breedName as primaryBreed,
                 SecondaryBreed.breedName as secondaryBreed,
-                FosterDogs.startDate,
-                FosterDogs.endDate,
-                FosterDogs.reasonEnded
-            FROM FosterDogs
+                Fostered.startDate,
+                Fostered.endDate,
+                Fostered.reasonEnded
+            FROM Fostered
             JOIN Fosters
-                ON FosterDogs.fosterID = Fosters.fosterID
+                ON Fostered.fosterID = Fosters.fosterID
             JOIN People
                 ON Fosters.personId = People.personID
             JOIN Dogs
-                ON FosterDogs.dogID = Dogs.dogID
+                ON Fostered.dogID = Dogs.dogID
             JOIN Breeds AS PrimaryBreed
                 ON Dogs.primaryBreedID = PrimaryBreed.breedID
             LEFT JOIN Breeds as SecondaryBreed
@@ -88,7 +88,7 @@ def get_fosterdogs():
         conn.close()
 
 
-def get_fosterdog(fosterdog_id: int):
+def get_dog_in_foster(fostered_id: int):
     conn = get_db_conn()
 
     if not conn:
@@ -96,34 +96,34 @@ def get_fosterdog(fosterdog_id: int):
 
     query = """
             SELECT
-                FosterDogs.fosterDogID,
+                Fostered.fosteredID,
                 CONCAT(People.firstName,' ', People.lastName) AS fullName,
                 People.phone,
                 People.email,
                 Dogs.dogName,
                 PrimaryBreed.breedName as primaryBreed,
                 SecondaryBreed.breedName as secondaryBreed,
-                FosterDogs.startDate,
-                FosterDogs.endDate,
-                FosterDogs.reasonEnded
-            FROM FosterDogs
+                Fostered.startDate,
+                Fostered.endDate,
+                Fostered.reasonEnded
+            FROM Fostered
             JOIN Fosters
-                ON FosterDogs.fosterID = Fosters.fosterID
+                ON Fostered.fosterID = Fosters.fosterID
             JOIN People
                 ON Fosters.personId = People.personID
             JOIN Dogs
-                ON FosterDogs.dogID = Dogs.dogID
+                ON Fostered.dogID = Dogs.dogID
             JOIN Breeds AS PrimaryBreed
                 ON Dogs.primaryBreedID = PrimaryBreed.breedID
             LEFT JOIN Breeds as SecondaryBreed
                 ON Dogs.secondaryBreedID = SecondaryBreed.breedID
-            WHERE FosterDogs.fosterDogID = %s;
+            WHERE Fostered.fosteredID = %s;
             """
 
     cursor = conn.cursor(dictionary=True)
 
     try:
-        cursor.execute(query, (fosterdog_id,))
+        cursor.execute(query, (fostered_id,))
         return cursor.fetchone()
     except Error:
         return None
@@ -133,7 +133,7 @@ def get_fosterdog(fosterdog_id: int):
 
 
 # Only executes if a dog is not currently fostered or adopted.
-def create_fosterdog(form_data: dict):
+def create_fostered(form_data: dict):
     conn = get_db_conn()
 
     if not conn:
@@ -142,7 +142,7 @@ def create_fosterdog(form_data: dict):
     cursor = conn.cursor()
 
     query = """
-        INSERT INTO FosterDogs (
+        INSERT INTO Fostered (
             fosterID,
             dogID,
             startDate
@@ -150,7 +150,7 @@ def create_fosterdog(form_data: dict):
         SELECT %s, %s, %s
         WHERE NOT EXISTS (
             SELECT 1
-            FROM FosterDogs
+            FROM Fostered
             WHERE dogID = %s
               AND endDate IS NULL
         )
@@ -161,8 +161,6 @@ def create_fosterdog(form_data: dict):
               AND returnDate IS NULL
         );
     """
-
-    print(form_data)
 
     values = (
         form_data["fosterID"],
@@ -180,11 +178,11 @@ def create_fosterdog(form_data: dict):
             conn.rollback()
             return None
 
-        new_foster_id = cursor.lastrowid
+        new_fostered_id = cursor.lastrowid
 
         conn.commit()
 
-        return new_foster_id
+        return new_fostered_id
 
     except Error:
         conn.rollback()
@@ -195,24 +193,24 @@ def create_fosterdog(form_data: dict):
         conn.close()
 
 
-def return_dog(fosterdog_id: int, form_data: dict):
+def return_dog(fostered_id: int, form_data: dict):
     conn = get_db_conn()
 
     if not conn:
         return False
 
     query = """
-            UPDATE FosterDogs
+            UPDATE Fostered
             SET
                 endDate = %s,
                 reasonEnded = %s
-            WHERE fosterDogID = %s;
+            WHERE fosteredID = %s;
             """
 
     values = (
         form_data.get("endDate"),
         form_data.get("reasonEnded"),
-        fosterdog_id,
+        fostered_id,
     )
 
     cursor = conn.cursor(dictionary=True)
@@ -236,7 +234,7 @@ def return_dog(fosterdog_id: int, form_data: dict):
         conn.close()
 
 
-def update_fosterdog(fosterdog_id: int, form_data: dict):
+def update_fostered(fostered_id: int, form_data: dict):
     conn = get_db_conn()
 
     if not conn:
@@ -245,19 +243,19 @@ def update_fosterdog(fosterdog_id: int, form_data: dict):
     cursor = conn.cursor()
 
     query = """
-            UPDATE FosterDogs
+            UPDATE Fostered
             SET
                 startDate = %s,
                 endDate = %s,
                 reasonEnded = %s
-            WHERE fosterDogID = %s;
+            WHERE fosteredID = %s;
             """
 
     values = (
         form_data["startDate"],
         form_data.get("endDate"),
         form_data.get("reasonEnded"),
-        fosterdog_id,
+        fostered_id,
     )
 
     try:
