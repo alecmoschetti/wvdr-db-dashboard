@@ -23,7 +23,7 @@ def get_adoptable_dogs():
             WHERE NOT EXISTS (
                 SELECT 1
                 FROM Adoptions
-                WHERE Dogs.DogID = Adoptions.dogID
+                WHERE Dogs.dogID = Adoptions.dogID
                 AND Adoptions.returnDate IS NULL
             );
             """
@@ -34,7 +34,6 @@ def get_adoptable_dogs():
         cursor.execute(query)
         return cursor.fetchall()
     except Error:
-        cursor.rollback()
         return []
     finally:
         cursor.close()
@@ -65,8 +64,12 @@ def return_dog(adoption_id: int, form_data: dict):
 
     try:
         cursor.execute(query, values)
-        conn.commit()
 
+        if cursor.rowcount == 0:
+            conn.rollback()
+            return False
+
+        conn.commit()
         return True
 
     except Error:
@@ -223,20 +226,44 @@ def create_adoption(form_data: dict):
             FROM Adoptions
             WHERE dogID = %s AND returnDate IS NULL
             );
-    """
+            """
 
-    values = (
+    foster_query = """
+        UPDATE FosterDogs
+        SET endDate = %s,
+        returnReason = %s
+        WHERE dogID = %s AND endDate IS NULL;
+        """
+
+    adoption_values = (
         form_data["dogID"],
         form_data["adopterID"],
         form_data["adoptionDate"],
         form_data["dogID"],
     )
 
+    foster_values = (
+        form_data["adoptionDate"],
+        "The dog was adopted.",
+        form_data["dogID"],
+    )
+
     try:
-        cursor.execute(query, values)
+        cursor.execute(query, adoption_values)
+
+        # Stop early if dog is currently adopted
+        if cursor.rowcount == 0:
+            conn.rollback()
+            return None
+
+        adoption_id = cursor.lastrowid
+
+        # End any active foster assignments
+        cursor.execute(foster_query, foster_values)
+
         conn.commit()
 
-        return cursor.lastrowid
+        return adoption_id
 
     except Error:
         conn.rollback()
