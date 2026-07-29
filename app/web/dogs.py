@@ -117,6 +117,7 @@ def update_dog_page(request: Request, templates: TemplatesDep, update_dog_id: in
                 "dogs": get_dogs(),
                 "error": f"Dog with dogID {update_dog_id} was not found.",
             },
+            status_code=404,
         )
 
     return templates.TemplateResponse(

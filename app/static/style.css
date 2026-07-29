@@ -171,6 +171,12 @@ select {
     gap: 0.25rem;
 }
 
+#isActiveBox,
+#dogSizeBoxes {
+    flex-direction: row;
+    align-items: center;
+}
+
 .cuForm input:not([type="submit"]),
 .cuForm select,
 .cuForm textarea {
@@ -182,11 +188,4 @@ select {
 .cuForm button {
     align-self: flex-start;
     padding: 0.5rem 1rem;
-}
-
-/* Just for demonstration; Not a serious style to commit to */
-footer {
-    padding: 1rem;
-    text-align: center;
-    background-color: PapayaWhip;
 }

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Update Foster{% endblock %}
+{% block content %}
+    <h2>Update Foster</h2>
+    <h3>{{ form_data.firstName }} {{ form_data.lastName }}</h3>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    <form action="/fosters/update"
+          method="POST"
+          class="cuForm"
+          id="update_foster_form">
+        {# Since 1:1 relationship with person, doesn't make sense to update person name from here. #}
+        {# Instead they should delete this record. Hence, no name select like in add-foster. #}
+        <div class="form-field" id="isActiveBox">
+            <label for="isActive">Is Active Foster?</label>
+            <input type="checkbox" name="isActive" checked />
+        </div>
+        <div class="form-field" id="dogSizeBoxes">
+            <p>Dog Size Preference:</p>
+            <input type="radio" name="dogSizePreference" id="any" value="Any" checked />
+            <label for="any">Any</label>
+            <input type="radio" name="dogSizePreference" id="small" value="Small" />
+            <label for="small">Small</label>
+            <input type="radio" name="dogSizePreference" id="medium" value="Medium" />
+            <label for="Medium">Medium</label>
+            <input type="radio" name="dogSizePreference" id="large" value="Large" />
+            <label for="Large">Large</label>
+        </div>
+        <div class="form-field">
+            <label for="registrationDate">Registration Date</label>
+            <input type="date"
+                   name="registrationDate"
+                   value="{{ today }}"
+                   max="{{ today }}" />
+        </div>
+        <input type="hidden"
+               name="update_foster_id"
+               value="{{ form_data.fosterID | string }}" />
+        <input type="submit" value="Submit">
+    </form>
+{% endblock %}
