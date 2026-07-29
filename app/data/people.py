@@ -182,9 +182,10 @@ def create_person(form_data: dict):
             city,
             stateChars,
             zip,
-            notes
+            notes,
+            dateCreated
         )
-        VALUES ( %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES ( %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     """
 
     values = (
@@ -197,6 +198,7 @@ def create_person(form_data: dict):
         form_data["stateChars"],
         form_data["zip"],
         form_data["notes"],
+        form_data["dateCreated"],
     )
 
     try:
