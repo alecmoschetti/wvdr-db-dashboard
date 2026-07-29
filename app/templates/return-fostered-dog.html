@@ -10,7 +10,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>fosterDogID</th>
+                        <th>fosteredID</th>
                         <th>Foster Parent Name</th>
                         <th>Phone</th>
                         <th>E-mail</th>
@@ -22,7 +22,7 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>{{ fosterdog_id }}</td>
+                        <td>{{ fostered_id }}</td>
                         <td>{{ form_data.fullName }}</td>
                         <td>{{ form_data.phone | default('', true) }}</td>
                         <td>{{ form_data.email | default('', true) }}</td>
@@ -36,22 +36,22 @@
         </section>
         <form method="POST"
               class="cuForm"
-              id="return_fosterdog_form"
-              action="/fosterdogs/return">
-            <input type="hidden" name="return_fosterdog_id" value="{{ fosterdog_id }}">
+              id="return_fostered_form"
+              action="/fostered/return">
+            <input type="hidden" name="return_fostered_id" value="{{ fostered_id }}">
             <input type="hidden"
-                   name="return_fosterdog_startDate"
+                   name="return_fostered_startDate"
                    value="{{ form_data.startDate }}">
             <div class="form-field">
-                <label for="return_fosterdog_endDate">Fostering End Date:</label>
+                <label for="return_fostered_endDate">Fostering End Date:</label>
                 <input type="date"
-                       name="return_fosterdog_endDate"
-                       id="return_fosterdog_endDate"
+                       name="return_fostered_endDate"
+                       id="return_fostered_endDate"
                        required>
             </div>
             <div class="form-field">
-                <label for="return_fosterdog_reasonEnded">Return Reason:</label>
-                <textarea name="return_fosterdog_reasonEnded" id="return_fosterdog_reasonEnded" rows="4" placeholder="Enter the return reason if known.">
+                <label for="return_fostered_reasonEnded">Return Reason:</label>
+                <textarea name="return_fostered_reasonEnded" id="return_fostered_reasonEnded" rows="4" placeholder="Enter the return reason if known.">
       {{- form_data.reasonEnded | default('', true) -}}</textarea>
             </div>
             <input type="submit">

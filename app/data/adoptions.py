@@ -229,10 +229,10 @@ def create_adoption(form_data: dict):
             """
 
     adoption_values = (
-            form_data["dogID"],
-            form_data["adopterID"],
-            form_data["adoptionDate"],
-            form_data["dogID"],
+        form_data["dogID"],
+        form_data["adopterID"],
+        form_data["adoptionDate"],
+        form_data["dogID"],
     )
 
     foster_query = """

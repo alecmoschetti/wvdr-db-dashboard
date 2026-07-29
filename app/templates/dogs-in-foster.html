@@ -3,7 +3,7 @@
 {% block content %}
     <h2>Dogs in Foster Care</h2>
     <div class="page-actions">
-        <a href="/fosterdogs/create">Add Dog to Foster Home</a>
+        <a href="/fostered/create">Add Dog to Foster Home</a>
     </div>
     {% if error %}
         <p class="error-message">{{ error }}</p>
@@ -11,12 +11,12 @@
     {% if success %}
         <p class="success-message">{{ success }}</p>
     {% endif %}
-    {% if fosterdogs %}
+    {% if fostered %}
         <section>
             <table>
                 <thead>
                     <tr>
-                        {% for key in fosterdogs[0].keys() %}
+                        {% for key in fostered[0].keys() %}
                             <th>{{ key }}</th>
                         {% endfor %}
                         <th></th>
@@ -25,9 +25,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for fosterdog in fosterdogs %}
+                    {% for fosterdog in fostered %}
                         <tr>
-                            <td>{{ fosterdog.fosterDogID }}</td>
+                            <td>{{ fosterdog.fosteredID }}</td>
                             <td>{{ fosterdog.fullName }}</td>
                             <td>{{ fosterdog.phone | default('', true) }}</td>
                             <td>{{ fosterdog.email | default('', true) }}</td>
@@ -39,19 +39,19 @@
                             <td>{{ fosterdog.reasonEnded | default('', true) }}</td>
                             {# UPDATE form #}
                             <td>
-                                <form method="get" action="/fosterdogs/update" class="edit_fosterdog_form">
+                                <form method="get" action="/fostered/update" class="edit_fostered_form">
                                     <input type="hidden"
-                                           name="update_fosterdog_id"
-                                           value="{{ fosterdog.fosterDogID }}">
+                                           name="update_fostered_id"
+                                           value="{{ fosterdog.fosteredID }}">
                                     <button type="submit">Edit</button>
                                 </form>
                             </td>
                             <td>
                                 {% if fosterdog.endDate is none %}
-                                    <form method="get" action="/fosterdogs/return" class="edit_fosterdog_form">
+                                    <form method="get" action="/fostered/return" class="edit_fostered_form">
                                         <input type="hidden"
-                                               name="return_fosterdog_id"
-                                               value="{{ fosterdog.fosterDogID }}">
+                                               name="return_fostered_id"
+                                               value="{{ fosterdog.fosteredID }}">
                                         <button type="submit">Return Dog</button>
                                     </form>
                                 {% endif %}

@@ -8,11 +8,11 @@
     {% if fosterable_dogs and fosters %}
         <form method="POST"
               class="cuForm"
-              id="create_adoption_form"
-              action="/fosterdogs/create">
+              id="create_fostered_home"
+              action="/fostered/create">
             <div class="form-field">
-                <label for="create_fosterdog_dog">Dog:</label>
-                <select name="create_fosterdog_dog_id" id="create_fosterdog_dog" required>
+                <label for="create_fostered">Dog:</label>
+                <select name="create_fostered_id" id="create_fostered" required>
                     <option value disabled selected hidden>Please select a dog.</option>
                     {% for dog in fosterable_dogs %}
                         {% set total_months = (today.year - dog.dateOfBirth.year) * 12
@@ -39,9 +39,9 @@
                 </select>
             </div>
             <div class="form-field">
-                <label for="create_fosterdog_foster">Foster Parent:</label>
-                <select name="create_fosterdog_foster_id"
-                        id="create_fosterdog_foster"
+                <label for="create_fostered">Foster Parent:</label>
+                <select name="create_fostered_id"
+                        id="create_fostered"
                         required>
                     <option value disabled selected hidden>Please select a foster
                     parent.</option>
@@ -54,10 +54,10 @@
                 </select>
             </div>
             <div class="form-field">
-                <label for="create_fosterdog_startDate">Foster Date:</label>
+                <label for="create_fostered_startDate">Foster Date:</label>
                 <input type="date"
-                       name="create_fosterdog_startDate"
-                       id="create_fosterdog_startDate"
+                       name="create_fostered_startDate"
+                       id="create_fostered_startDate"
                        required>
             </div>
             <input type="submit">
