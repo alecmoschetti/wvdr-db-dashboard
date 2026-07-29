@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Add Foster{% endblock %}
+{% block content %}
+    <h2>Add Foster</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    <form action="/fosters/create"
+          method="post"
+          class="cuForm"
+          id="create_foster_form">
+        <div class="form-field">
+            <label for="personID">Person Name:</label>
+            <select name="personID" id="personID" required>
+                <option value="">--Please select a person--</option>
+                {% for person in people %}
+                    <option value={{ person.personID }}>{{ person.firstName }} {{ person.lastName }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field" id="isActiveBox">
+            <label for="isActive">Is Active Foster?</label>
+            <input type="checkbox" name="isActive" checked />
+        </div>
+        <div class="form-field" id="dogSizeBoxes">
+            <p>Dog Size Preference:</p>
+            <input type="radio" name="dogSizePreference" id="any" value="Any" checked />
+            <label for="any">Any</label>
+            <input type="radio" name="dogSizePreference" id="small" value="Small" />
+            <label for="small">Small</label>
+            <input type="radio" name="dogSizePreference" id="medium" value="Medium" />
+            <label for="Medium">Medium</label>
+            <input type="radio" name="dogSizePreference" id="large" value="Large" />
+            <label for="Large">Large</label>
+        </div>
+        <div class="form-field">
+            <label for="registrationDate">Registration Date</label>
+            <input type="date"
+                   name="registrationDate"
+                   value="{{ today }}"
+                   max="{{ today }}" />
+        </div>
+        <input type="submit" value="Submit">
+    </form>
+{% endblock %}
