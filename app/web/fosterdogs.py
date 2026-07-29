@@ -8,6 +8,7 @@ from app.data.fosterdogs import (
     create_fosterdog,
     return_dog,
     get_fosterdog,
+    update_fosterdog,
 )
 from app.data.fosters import get_fosters
 
@@ -195,6 +196,126 @@ def return_fosterdog_submit(
             "fosterdogs": get_fosterdogs(),
             "success": "Dog in foster home with fosterDogID "
             + f"{return_fosterdog_id} successfully returned.",
+        },
+        status_code=200,
+    )
+
+
+@router.get("/update")
+def get_fosterdog_by_id(
+    request: Request,
+    templates: TemplatesDep,
+    update_fosterdog_id: int,
+):
+    fosterdog = get_fosterdog(update_fosterdog_id)
+
+    if fosterdog is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="dogs-in-foster.html",
+            context={
+                "fosterdogs": get_fosterdogs(),
+                "error": "Foster home with fosterDogID "
+                f"{update_fosterdog_id} was not found.",
+            },
+            status_code=404,
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="edit-fosterdog.html",
+        context={"form_data": fosterdog, "fosterdog_id": update_fosterdog_id},
+    )
+
+
+@router.post("/update")
+def update_adoption_submit(
+    request: Request,
+    templates: TemplatesDep,
+    update_fosterdog_id: int = Form(...),
+    update_fosterdog_startDate: date = Form(...),
+    update_fosterdog_endDate: date | None = Form(None),
+    update_fosterdog_reasonEnded: str | None = Form(None),
+):
+
+    # Remove extra white spaces, set it to None if it ends up blank.
+    cleaned_return_reason = (
+        update_fosterdog_reasonEnded.strip() or None
+        if update_fosterdog_reasonEnded
+        else None
+    )
+    form_data = {
+        "startDate": update_fosterdog_startDate,
+        "endDate": update_fosterdog_endDate,
+        "reasonEnded": cleaned_return_reason,
+    }
+
+    fosterdog = get_fosterdog(update_fosterdog_id)
+
+    if fosterdog is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="dogs-in-foster.html",
+            context={
+                "fosterdogs": get_fosterdogs(),
+                "error": "Foster home with fosterDogID "
+                f"{update_fosterdog_id} was not found.",
+            },
+            status_code=404,
+        )
+
+    fosterdog.update(form_data)
+
+    if (
+        form_data.get("endDate")
+        and form_data["endDate"] < form_data["startDate"]
+    ):
+
+        return templates.TemplateResponse(
+            request=request,
+            name="edit-fosterdog.html",
+            context={
+                "form_data": fosterdog,
+                "error": "Return date can't be before the fostering date.",
+                "fosterdog_id": update_fosterdog_id,
+            },
+            status_code=400,
+        )
+
+    if cleaned_return_reason and form_data.get("endDate") is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="edit-fosterdog.html",
+            context={
+                "form_data": fosterdog,
+                "error": "A return date is required to submit "
+                + "a return reason.",
+                "fosterdog_id": update_fosterdog_id,
+            },
+            status_code=400,
+        )
+
+    edited_fosterdog = update_fosterdog(update_fosterdog_id, form_data)
+
+    if edited_fosterdog is False:
+        return templates.TemplateResponse(
+            request=request,
+            name="dogs-in-foster.html",
+            context={
+                "fosterdogs": get_fosterdogs(),
+                "error": "Error updating active foster home with fosterDogID "
+                f"{update_fosterdog_id}.",
+            },
+            status_code=404,
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="dogs-in-foster.html",
+        context={
+            "fosterdogs": get_fosterdogs(),
+            "success": "Successfully modified foster home with fosterDogID "
+            f"{update_fosterdog_id}.",
         },
         status_code=200,
     )

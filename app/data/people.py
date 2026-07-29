@@ -9,33 +9,38 @@ def get_people():
         return []
 
     query = """
-        SELECT personID, firstName, lastName, phone, email, 
+        SELECT personID, firstName, lastName, phone, email,
         address, city, stateChars, zip, notes,
-        
+
         EXISTS (
-            SELECT 1 
+            SELECT 1
             FROM Adopters
             WHERE Adopters.personID = People.personID
         ) as isAdopter,
-        
+
         EXISTS (
-            SELECT 1 
+            SELECT 1
             FROM Fosters
             WHERE Fosters.personID = People.personID
         ) as isFoster,
-        
+
         dateCreated
         FROM People
         """
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute(query)
-    people = cursor.fetchall()
+    try:
+        cursor.execute(query)
+        people = cursor.fetchall()
 
-    cursor.close()
-    conn.close()
+        return people
 
-    return people
+    except Error:
+        return []
+
+    finally:
+        cursor.close()
+        conn.close()
 
 
 def get_person(person_id: int):
@@ -61,13 +66,18 @@ def get_person(person_id: int):
     """
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute(query, (person_id,))
-    person = cursor.fetchone()
+    try:
+        cursor.execute(query, (person_id,))
+        person = cursor.fetchone()
 
-    cursor.close()
-    conn.close()
+        return person
 
-    return person
+    except Error:
+        return None
+
+    finally:
+        cursor.close()
+        conn.close()
 
 
 def update_person(person_id: int, form_data: dict):
@@ -80,12 +90,12 @@ def update_person(person_id: int, form_data: dict):
 
     query = """
             UPDATE People
-            SET 
+            SET
                 firstName = %s,
                 lastName = %s,
                 phone = %s,
                 email = %s,
-                address = %s, 
+                address = %s,
                 city = %s,
                 stateChars = %s,
                 zip = %s,
@@ -139,15 +149,14 @@ def delete_person(person_id: int):
 
         entries_deleted = cursor.rowcount
 
-        cursor.close()
-        conn.close()
-
         return entries_deleted
 
     except Error:
+        conn.rollback()
         return 0
 
     except IntegrityError:
+        conn.rollback()
         return 0
 
     finally:

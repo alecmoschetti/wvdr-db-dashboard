@@ -244,7 +244,7 @@ def create_adoption(form_data: dict):
 
     foster_values = (
         form_data["adoptionDate"],
-        "The dog was adopted.",
+        "Dog was adopted.",
         form_data["dogID"],
     )
 
