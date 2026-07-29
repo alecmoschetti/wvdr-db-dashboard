@@ -41,13 +41,18 @@
                                 <form method="get" action="/fosterdogs/update" class="edit_fosterdog_form">
                                     <input type="hidden"
                                            name="update_fosterdog_id"
-                                           value="{{ fosterdog.fosterdogID }}">
+                                           value="{{ fosterdog.fosterDogID }}">
                                     <button type="submit">Edit</button>
                                 </form>
                             </td>
                             <td>
                                 {% if fosterdog.endDate is none %}
-                                    <button type="submit">Return Dog</button>
+                                    <form method="get" action="/fosterdogs/return" class="edit_fosterdog_form">
+                                        <input type="hidden"
+                                               name="return_fosterdog_id"
+                                               value="{{ fosterdog.fosterDogID }}">
+                                        <button type="submit">Return Dog</button>
+                                    </form>
                                 {% endif %}
                             </td>
                         </tr>

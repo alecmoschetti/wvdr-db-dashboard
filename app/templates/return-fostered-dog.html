@@ -10,7 +10,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>fosterID</th>
+                        <th>fosterDogID</th>
                         <th>Foster Parent Name</th>
                         <th>Phone</th>
                         <th>E-mail</th>
@@ -22,7 +22,7 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>{{ foster_id }}</td>
+                        <td>{{ fosterdog_id }}</td>
                         <td>{{ form_data.fullName }}</td>
                         <td>{{ form_data.phone | default('', true) }}</td>
                         <td>{{ form_data.email | default('', true) }}</td>
@@ -36,9 +36,9 @@
         </section>
         <form method="POST"
               class="cuForm"
-              id="return_adoption_form"
+              id="return_fosterdog_form"
               action="/fosterdogs/return">
-            <input type="hidden" name="return_fosterdog_id" value="{{ adoption_id }}">
+            <input type="hidden" name="return_fosterdog_id" value="{{ fosterdog_id }}">
             <input type="hidden"
                    name="return_fosterdog_startDate"
                    value="{{ form_data.startDate }}">
