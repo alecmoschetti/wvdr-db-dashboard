@@ -12,7 +12,6 @@ def get_adopter(adopter_id):
             SELECT
                 adopterID,
                 Adopters.personID,
-                isActive,
                 dogSizePreference,
                 People.firstName,
                 People.lastName
