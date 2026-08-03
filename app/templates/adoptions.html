@@ -1,72 +1,70 @@
 {% extends "base.html" %}
 {% block title %}Adoptions{% endblock %}
 {% block content %}
-<h2>Adoptions</h2>
-<div class="page-actions">
-    <a href="/adoptions/create">New Adoption</a>
-</div>
-{% if error %}
-<p class="error-message">{{ error }}</p>
-{% endif %}
-{% if success %}
-<p class="success-message">{{ success }}</p>
-{% endif %}
-{% if adoptions %}
-<section>
-    <table>
-        <thead>
-            <tr>
-                {% for key in adoptions[0].keys() %}
-                <th>{{ key }}</th>
-                {% endfor %}
-                <th></th>
-                <th></th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for adoption in adoptions %}
-            <tr>
-                <td>{{ adoption.adoptionID }}</td>
-                <td>{{ adoption.fullName }}</td>
-                <td>{{ adoption.phone | default('', true) }}</td>
-                <td>{{ adoption.email | default('', true) }}</td>
-                <td>{{ adoption.dogName }}</td>
-                <td>{{ adoption.primaryBreed }}</td>
-                <td>{{ adoption.secondaryBreed | default('', true) }}</td>
-                <td>{{ adoption.adoptionDate | default('', true) }}</td>
-                <td>{{ adoption.returnDate | default('', true) }}</td>
-                <td>{{ adoption.returnReason | default('', true) }}</td>
-                {# UPDATE form #}
-                <td>
-                    <form method="get" action="/adoptions/update"
-                        class="edit_adoption_form">
-                        <input type="hidden"
-                            name="update_adoption_id"
-                            value="{{ adoption.adoptionID }}">
-                        <button type="submit">Edit</button>
-                    </form>
-                </td>
-                {% if adoption.returnDate %}
-                <td>Returned</td>
-                {% else %}
-                <td>
-                    <form method="get" action="/adoptions/return"
-                        class="edit_adoption_form">
-                        <input type="hidden"
-                            name="return_adoption_id"
-                            value="{{ adoption.adoptionID }}">
-                        <button type="submit">Return Dog</button>
-                    </form>
-                </td>
-                {% endif %}
-                <td>
-                    <button type="submit">Force Delete</button>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</section>
-{% endif %}
+    <h2>Adoptions</h2>
+    <div class="page-actions">
+        <a href="/adoptions/create">New Adoption</a>
+    </div>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+    {% if success %}
+        <p class="success-message">{{ success }}</p>
+    {% endif %}
+    {% if adoptions %}
+        <section>
+            <table>
+                <thead>
+                    <tr>
+                        {% for key in adoptions[0].keys() %}
+                            <th>{{ key }}</th>
+                        {% endfor %}
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for adoption in adoptions %}
+                        <tr>
+                            <td>{{ adoption.adoptionID }}</td>
+                            <td>{{ adoption.fullName }}</td>
+                            <td>{{ adoption.phone | default('', true) }}</td>
+                            <td>{{ adoption.email | default('', true) }}</td>
+                            <td>{{ adoption.dogName }}</td>
+                            <td>{{ adoption.primaryBreed }}</td>
+                            <td>{{ adoption.secondaryBreed | default('', true) }}</td>
+                            <td>{{ adoption.adoptionDate | default('', true) }}</td>
+                            <td>{{ adoption.returnDate | default('', true) }}</td>
+                            <td>{{ adoption.returnReason | default('', true) }}</td>
+                            {# UPDATE form #}
+                            <td>
+                                <form method="get" action="/adoptions/update" class="edit_adoption_form">
+                                    <input type="hidden"
+                                           name="update_adoption_id"
+                                           value="{{ adoption.adoptionID }}">
+                                    <button type="submit">Edit</button>
+                                </form>
+                            </td>
+                            {% if adoption.returnDate %}
+                                <td>Returned</td>
+                            {% else %}
+                                <td>
+                                    <form method="get" action="/adoptions/return" class="edit_adoption_form">
+                                        <input type="hidden"
+                                               name="return_adoption_id"
+                                               value="{{ adoption.adoptionID }}">
+                                        <button type="submit">Return Dog</button>
+                                    </form>
+                                </td>
+                            {% endif %}
+                            <td>
+                                <button type="submit">Force Delete</button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
 {% endblock %}
