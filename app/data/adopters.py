@@ -118,15 +118,13 @@ def create_adopter(adopter: dict):
     query = """
             INSERT INTO Adopters (
                 personID,
-                isActive,
                 dogSizePreference,
                 registrationDate
             )
-            VALUES (%s, %s, %s, %s)"""
+            VALUES (%s, %s, %s)"""
 
     values = (
         adopter["personID"],
-        adopter["isActive"],
         adopter["dogSizePreference"],
         adopter["registrationDate"],
     )
@@ -152,13 +150,11 @@ def update_adopter_by_id(adopter_id: int, adopter: dict):
     query = """
                     UPDATE Adopters
                     SET
-                        isActive = %s,
                         dogSizePreference = %s,
                         registrationDate = %s
                     WHERE adopterID = %s
                     """
     values = (
-        adopter["isActive"],
         adopter["dogSizePreference"],
         adopter["registrationDate"],
         adopter_id,
