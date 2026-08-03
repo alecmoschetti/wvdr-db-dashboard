@@ -40,13 +40,11 @@ def add_adopter(
     request: Request,
     templates: TemplatesDep,
     personID: int = Form(...),
-    isActive: bool = Form(False),
     dogSizePreference: str = Form(...),
     registrationDate: str = Form(...),
 ):
     adopter = {
         "personID": personID,
-        "isActive": isActive,
         "dogSizePreference": dogSizePreference,
         "registrationDate": registrationDate,
     }
@@ -119,13 +117,11 @@ def update_dog(
     request: Request,
     templates: TemplatesDep,
     update_adopter_id: int = Form(...),
-    isActive: bool = Form(False),
     dogSizePreference: str = Form(...),
     registrationDate: str = Form(...),
 ):
     adopter = {
         "adopterID": update_adopter_id,
-        "isActive": isActive,
         "dogSizePreference": dogSizePreference,
         "registrationDate": registrationDate,
     }
@@ -162,7 +158,7 @@ def update_dog(
         name="adopters.html",
         context={
             "adopters": get_adopters(),
-            "success": "Successfully created a new adopter.",
+            "success": "Successfully updated a new adopter.",
         },
         status_code=200,
     )

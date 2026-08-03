@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
 from app.deps import TemplatesDep
+from app.data.reset import reset_db
 from app.web import (
     breeds,
     people,
@@ -28,6 +29,24 @@ app.include_router(fostered.router)
 @app.get("/", name="landing")
 def root(request: Request, templates: TemplatesDep):
     return templates.TemplateResponse(request=request, name="landing.html")
+
+
+@app.post("/reset", name="reset")
+def reset(request: Request, templates: TemplatesDep):
+    did_reset = reset_db()
+
+    if not did_reset:
+        return templates.TemplateResponse(
+            request=request,
+            name="landing.html",
+            context={"error": "Database reset failed!"},
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="landing.html",
+        context={"success": "Entire database was successfully reset."},
+    )
 
 
 if __name__ == "__main__":

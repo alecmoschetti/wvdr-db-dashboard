@@ -12,7 +12,7 @@
               action="/fostered/create">
             <div class="form-field">
                 <label for="create_fostered">Dog:</label>
-                <select name="create_fostered_id" id="create_fostered" required>
+                <select name="create_fostered_dog_id" id="create_fostered" required>
                     <option value disabled selected hidden>Please select a dog.</option>
                     {% for dog in fosterable_dogs %}
                         {% set total_months = (today.year - dog.dateOfBirth.year) * 12
@@ -40,9 +40,7 @@
             </div>
             <div class="form-field">
                 <label for="create_fostered">Foster Parent:</label>
-                <select name="create_fostered_id"
-                        id="create_fostered"
-                        required>
+                <select name="create_fostered_foster_id" id="create_fostered" required>
                     <option value disabled selected hidden>Please select a foster
                     parent.</option>
                     {% for foster in fosters %}
