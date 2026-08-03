@@ -17,8 +17,6 @@ venv
 # SQL files
 *.mwb
 *.mwb.bak
-# Might remove ignoring sql files later, but for now
-*.sql
 
 # OS files
 .DS_Store  # Mac
