@@ -1,4 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
     <h2>Landing page</h2>
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% elif success %}
+        <p class="success-message">{{ success }}</p>
+    {% endif %}
+    <section>
+        <form method="post"
+              action="/reset"
+              name="reset"
+              id="reset_form"
+              class="form_reset"
+              onsubmit="return confirm('Are you sure you want to reset the entire database?')">
+            <fieldset>
+                <legend>Reset database</legend>
+                <button type="submit">Reset</button>
+            </fieldset>
+        </form>
+    </section>
 {% endblock %}
