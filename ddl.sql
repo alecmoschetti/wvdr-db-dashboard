@@ -1,9 +1,9 @@
--- @@@@@@@@@ DDL for the Willamette Valey Dog Rescue Database project @@@@@@@@@
+-- @@@@@@@@@ DDL for the Willamette Valley Dog Rescue Database project @@@@@@@@
 --
 -- Authors:         Richard Larson & Alec Moschetti
 -- Group:           7
 -- Course:          CS 340 Summer 2026
--- Date Modified:   Wednesday July 29th, 2026
+-- Date Modified:   Tuesday August 4th, 2026
 -- Description:     This file defines the schema structure for the database.
 -- Sources:
 --  [1] https://devhints.io/mysql
@@ -14,7 +14,7 @@
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- Reset database block.
--- Important to drop tables in reverse dependency order for sucessful reset.
+-- Important to drop tables in reverse dependency order for successful reset.
 DROP TABLE IF EXISTS Fostered; -- M:M junction table
 DROP TABLE IF EXISTS Adoptions; -- M:M junction table
 DROP TABLE IF EXISTS Dogs;
@@ -42,6 +42,10 @@ CREATE TABLE People (
     notes TEXT,
     dateCreated DATE NOT NULL
 );
+
+-- @@@@@@@@@@@@@@@@@@@@ END No FK dependencies @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+-- @@@@@@@@@@@@@@@@@@@@ Has FK dependencies  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 -- isActive DEFAULT value for Fosters tables
 -- adapted from source [2] mysqltutorial.org
@@ -74,10 +78,6 @@ CREATE TABLE Adopters (
     ON UPDATE CASCADE
 );
 
--- @@@@@@@@@@@@@@@@@@@@ END No FK dependencies @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-
--- @@@@@@@@@@@@@@@@@@@@ Has FK dependencies  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-
 CREATE TABLE Dogs (
     dogID INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     dateOfBirth DATE NOT NULL,
@@ -109,12 +109,12 @@ CREATE TABLE Adoptions (
 
     FOREIGN KEY (dogID)
     REFERENCES Dogs (dogID)
-    ON DELETE RESTRICT
+    ON DELETE CASCADE
     ON UPDATE CASCADE,
 
     FOREIGN KEY (adopterID)
     REFERENCES Adopters (adopterID)
-    ON DELETE RESTRICT
+    ON DELETE CASCADE
     ON UPDATE CASCADE
 );
 
@@ -128,12 +128,12 @@ CREATE TABLE Fostered (
 
     FOREIGN KEY (dogID)
     REFERENCES Dogs (dogID)
-    ON DELETE RESTRICT
+    ON DELETE CASCADE
     ON UPDATE CASCADE,
 
     FOREIGN KEY (fosterID)
     REFERENCES Fosters (fosterID)
-    ON DELETE RESTRICT
+    ON DELETE CASCADE
     ON UPDATE CASCADE
 );
 
@@ -256,7 +256,7 @@ INSERT INTO Fostered (
 VALUES
 (1, 3, '2026-03-10', '2026-05-15', 'Dog was adopted.'),
 (2, 1, '2026-01-05', '2026-04-22', 'Dog was adopted.'),
-(3, 5, '2026-02-12', '2026-06-01', NULL),
+(3, 5, '2026-02-12', '2026-05-25', NULL),
 (4, 2, '2026-01-20', '2026-03-18', 'Dog was adopted.'),
 (5, 4, '2026-04-03', '2026-06-20', 'Dog was adopted.');
 
