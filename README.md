@@ -27,7 +27,9 @@ a development dependency.
 djlint app/templates/ --reformat --profile jinja
 ```
 
-## `.env`
+## Deploying on the School Server
+
+### `.env`
 
 Create a `.env` file at the root of the repository and put the corresponding
 secrets in there necessary for the MySQL db connection.
@@ -37,6 +39,29 @@ I.e.,
 * MYSQL_USER
 * MYSQL_PASSWORD
 * MYSQL_DB
+
+### `gunicorn` & `uvicorn`
+
+FastAPI applications are meant to be served via an ASGI server 
+which is a different model (it's asynchronous) than the WSGI server (synchronous).
+
+So to deploy it on the school's servers using `gunicorn`,
+we had to look up and find a way to get it to work.
+
+A blog post on oneuptime.com (linked below in the sources),
+gave a solution that we adapted from.
+
+After the latest changes are pulled from Git,
+and the newest sql stored procedures are sourced in the school DB,
+and the `uv` python tool is downloaded and in your PATH,
+then run the following command to serve the application.
+
+```bash
+uv run gunicorn app.main:app -k uvicorn.workers.UvicornWorker -b 0.0.0.0:<PORN_NUM> -D
+```
+
+Could be an interesting upgrade to put the `gunicorn` specifications 
+in a config file for less typing.
 
 ## Sources
 
@@ -48,3 +73,4 @@ I.e.,
 * [djLint docs for Jinja HTML formatting](https://djlint.com/)
 * [Black Formatter docs](https://black.readthedocs.io/en/stable/usage_and_configuration/the_basics.html)
 * [FastAPI & MySQL blog post](https://tecadmin.net/working-with-python-fastapi-and-mysql/)
+* [oneuptime uvicorn gunicorn blog post](https://oneuptime.com/blog/post/2026-02-03-python-uvicorn-production/view)
