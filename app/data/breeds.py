@@ -55,7 +55,7 @@ def get_breeds():
         conn.close()
 
 
-def create_breed(breed_name: str):
+def create_breed(breed_name: str) -> int | None:
     """
     This function calls the stored procedure to insert
     the passed breed name argument into the Breeds table.
@@ -71,44 +71,38 @@ def create_breed(breed_name: str):
     cursor = conn.cursor()
 
     try:
-        args = (breed_name, (0, "INT"))
+        args = (breed_name, 0)
         result = cursor.callproc("sp_breed_create", args)
-        return result[1]  # The OUT var for ID is the 2nd argument; hence 1st index.
+        return result[-1]  # The last parameter is the OUT parameter.
     except Error:
-        conn.rollback()
         return None
     finally:
         cursor.close()
         conn.close()
 
 
-def update_breed_by_id(form_data: dict):
+def update_breed_by_id(form_data: dict) -> int:
     """
     This function calls the stored procedure to update
     a breed record in the Breeds table based on the
-    form_data dictionary argument.
+    form_data dictionary argument. Returns 1 for success and 0 on failure.
 
-    The stored_results() method was adapted from a stackoverflow answer [2]
-    about returning results from a stored procedure with a Python cursor.
     Date accessed: Wednesday, August 5th, 2026
     """
     conn = get_db_conn()
 
     if not conn:
-        return None
+        return 0
 
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
 
     try:
-        args = (form_data["breedName"], form_data["breedID"])
-        cursor.callproc("sp_breed_update", args)
+        args = (form_data["breedName"], form_data["breedID"], 0)
+        result = cursor.callproc("sp_breed_update", args)
 
-        for result in cursor.stored_results():
-            # stored_results() returns a generator over the result tuples
-            return result.fetchone()
+        return result[-1]
     except Error:
-        conn.rollback()
-        return None
+        return 0
     finally:
         cursor.close()
         conn.close()
@@ -127,11 +121,11 @@ def delete_breed_by_id(breed_id: int) -> int:
     cursor = conn.cursor()
 
     try:
-        cursor.callproc("sp_breed_delete", (breed_id,))
-        for result in cursor.stored_results():
-            return result.fetchone()
+        args = (breed_id, 0)
+        result = cursor.callproc("sp_breed_delete", args)
+        
+        return result[-1]
     except Error:
-        conn.rollback()
         return 0
     finally:
         cursor.close()

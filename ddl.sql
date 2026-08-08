@@ -291,4 +291,4 @@ END //
 
 DELIMITER ;
 
--- CALL sp_reset(); This is done by the backend
+CALL sp_reset();

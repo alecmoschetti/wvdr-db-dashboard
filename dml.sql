@@ -87,7 +87,7 @@ SELECT
 FROM Breeds
 WHERE breedID = @breedID;
 
--- Update the breedName for an already created Dog
+-- Update the breedName for an already created Breed
 UPDATE Breeds SET breedName = @breedName
 WHERE breedID = @breedID;
 
@@ -102,11 +102,11 @@ WHERE breedID = @breedID;
 -- Create a new Person
 INSERT INTO People (
     firstName, lastName, phone, email, address, city,
-    stateChars, zip, notes
+    stateChars, zip, notes, dateCreated
 )
 VALUES (
     @firstName, @lastName, @phone, @email, @address, @city,
-    @stateChars, @zip, @notes
+    @stateChars, @zip, @notes, @dateCreated
 );
 
 -- Retrieve information for one person
@@ -177,7 +177,8 @@ SELECT
     isActive,
     dogSizePreference,
     People.firstName,
-    People.lastName
+    People.lastName,
+    registrationDate
 FROM Fosters
 JOIN People ON Fosters.personID = People.personID
 WHERE fosterID = @fosterID;
@@ -262,7 +263,8 @@ SELECT
     Adopters.personID,
     dogSizePreference,
     People.firstName,
-    People.lastName
+    People.lastName,
+    registrationDate
 FROM Adopters
 JOIN People
     ON Adopters.personID = People.personID
@@ -299,9 +301,9 @@ WHERE adopterID = @adopterID;
 
 -- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ END ADOPTERS @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
--- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ FOSTERDOGS @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+-- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ FOSTERED @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
--- Create a new FosterDog entry. Assigns a dog to a foster home, but only
+-- Create a new Fostered entry. Assigns a dog to a foster home, but only
 -- works if the dog is not currently fostered or adopted.
 -- Adapted this query with the NOT EXISTS operator from mysqltutorial page [2]
 INSERT INTO Fostered (fosterID, dogID, startDate)
@@ -323,6 +325,8 @@ AND NOT EXISTS (
 -- Usage of CONCAT adapted from the mysqltutorial page [1]
 SELECT
     Fostered.fosteredID,
+    Fostered.fosterID,
+    Fostered.dogID,
     CONCAT(People.firstName, ' ', People.lastName) AS fullName,
     People.phone,
     People.email,
@@ -341,10 +345,12 @@ JOIN Breeds AS PrimaryBreed
 LEFT JOIN Breeds AS SecondaryBreed
     ON Dogs.secondaryBreedID = SecondaryBreed.breedID;
 
--- Retrieves data for a single FosterDog entry. Used to populate information
+-- Retrieves data for a single Fostered entry. Used to populate information
 -- for the edit and return dog fields.
 SELECT
     Fostered.fosteredID,
+    Fostered.fosterID,
+    Fostered.dogID,
     CONCAT(People.firstName, ' ', People.lastName) AS fullName,
     People.phone,
     People.email,
@@ -364,48 +370,64 @@ LEFT JOIN Breeds AS SecondaryBreed
     ON Dogs.secondaryBreedID = SecondaryBreed.breedID
 WHERE Fostered.fosteredID = @fosteredID;
 
--- Updates a FosterDog entry. This is not used to facilitate a dog being 
--- returned; only modifies existing entries. The front end prevents
--- endDate and reasonEnded being modified if the dog is not returned/adopted.
+-- Updates a Fostered entry. Ensures no conflicts will occur by comparing 
+-- against existing Fosters and Adopters.
 UPDATE Fostered SET
+    fosterID = @fosterID,
+    dogID = @dogID,
     startDate = @startDate,
     endDate = @endDate,
     reasonEnded = @reasonEnded
-WHERE fosteredID = @fosteredID;
-
--- This is called when a fostered dog is returned. 
-UPDATE Fostered SET
-    endDate = @endDate,
-    reasonEnded = @reasonEnded
-WHERE fosteredID = @fosteredID;
-
--- Creates a new Adoption record. There is a safety check to ensure that
--- dog has not already been given out for adoption. First of two queries.
--- Adapted this query with the NOT EXISTS operator from mysqltutorial page [2]
-INSERT INTO Adoptions (dogID, adopterID, adoptionDate)
-SELECT
-    @dogID,
-    @adopterID,
-    @adoptionDate
-WHERE NOT EXISTS (
-    SELECT 1 FROM Adoptions
-    WHERE dogID = @dogID AND returnDate IS NULL
+WHERE fosteredID = @fosteredID
+AND (
+    @endDate IS NOT NULL
+    OR (
+        NOT EXISTS (
+            SELECT 1 FROM Fostered WHERE dogID = @dogID
+            AND endDate IS NULL AND fosteredID <> inFosteredID
+        )
+        AND NOT EXISTS (
+            SELECT 1 FROM Adoptions WHERE dogID = @dogID
+            AND returnDate IS NULL
+        )
+    )
 );
 
--- The second query to facilitate creating a new adoption record. This checks
--- if the dog to be adopted is currently in a foster home, and returns it
--- accordingly. reasonEnded is hard coded to "Dog was adopted."
+-- Delete a Fostered entry
+DELETE FROM Fostered
+WHERE fosteredID = @fosteredID;
+
+-- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ END FOSTERED @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+-- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ ADOPTIONS @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+-- The two following queries are both involved with creating a new Adoption.
+-- The first operation creates an Adoption record if the dog is not currently
+-- adopted. If the Adoption is successfully created, then the second operation
+-- checks for an active Fostered entry for the same dog. If found, it ends that
+-- foster placement by setting endDate and reasonEnded.
+INSERT INTO Adoptions (
+            dogID,
+            adopterID,
+            adoptionDate
+        )
+        SELECT @dogID, @adopterID, @adoptionDate
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM Adoptions
+            WHERE dogID = @dogID AND returnDate IS NULL
+            );
+
 UPDATE Fostered
-SET endDate = @endDate, reasonEnded = 'Dog was adopted.'
-WHERE dogID = @dogID AND endDate IS NULL;
-
--- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ END FOSTERDOGS @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-
--- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ ADOPTIONS @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+    SET endDate = @adoptionDate,
+    reasonEnded = 'Dog was adopted.'
+    WHERE dogID = @dogID AND endDate IS NULL;
 
 -- Retrieves all adoption records. Used on the main Adoptions page.
 SELECT
     Adoptions.adoptionID,
+    Adoptions.dogID,
+    Adoptions.adopterID,
     CONCAT(People.firstName, ' ', People.lastName) AS fullName,
     People.phone,
     People.email,
@@ -419,7 +441,7 @@ FROM Adoptions
 JOIN Adopters
     ON Adoptions.adopterID = Adopters.adopterID
 JOIN People
-    ON Adopters.personId = People.personID
+    ON Adopters.personID = People.personID
 JOIN Dogs
     ON Adoptions.dogID = Dogs.dogID
 JOIN Breeds AS PrimaryBreed
@@ -430,6 +452,8 @@ LEFT JOIN Breeds AS SecondaryBreed
 -- Retrives a single adoption record. Used for the edit and return features.
 SELECT
     Adoptions.adoptionID,
+    Adoptions.dogID,
+    Adoptions.adopterID,
     CONCAT(People.firstName, ' ', People.lastName) AS fullName,
     People.phone,
     People.email,
@@ -443,7 +467,7 @@ FROM Adoptions
 JOIN Adopters
     ON Adoptions.adopterID = Adopters.adopterID
 JOIN People
-    ON Adopters.personId = People.personID
+    ON Adopters.personID = People.personID
 JOIN Dogs
     ON Adoptions.dogID = Dogs.dogID
 JOIN Breeds AS PrimaryBreed
@@ -475,21 +499,31 @@ WHERE NOT EXISTS (
         AND Adoptions.returnDate IS NULL
 );
 
--- Used to update an existing Adoption transaction. This is not used to return
--- a dog from adoption. Like Fostered, there is front end protection
--- to prevent returnDate and returnReason being edited if the dog has not
--- been returned.
+-- Used to update an existing Adoption transaction. Checks against existing
+-- Adoptions and Fostered records to ensure no errors.
 UPDATE Adoptions SET
+    dogID = @dogID,
+    adopterID = @adopterID,
     adoptionDate = @adoptionDate,
     returnDate = @returnDate,
     returnReason = @returnReason
-WHERE adoptionID = @adoptionID;
+WHERE adoptionID = @adoptionID
+AND (
+        @returnDate IS NOT NULL
+        OR (
+            NOT EXISTS (
+                SELECT 1 FROM Adoptions WHERE dogID = @dogID
+                AND returnDate IS NULL AND adoptionID <> @adoptionID
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM Fostered WHERE dogID = @dogID
+                AND endDate IS NULL
+            )
+        )
+);
 
--- Used for returning an adopted dog, so only the return fields can be
--- modified.
-UPDATE Adoptions SET
-    returnDate = @returnDate,
-    returnReason = @returnReason
+-- Delete an Adoption entry
+DELETE FROM Adoptions
 WHERE adoptionID = @adoptionID;
 
 -- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ END ADOPTIONS @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
