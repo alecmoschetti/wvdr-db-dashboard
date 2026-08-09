@@ -314,6 +314,7 @@ def update_adoption_submit(
         status_code=303,
     )
 
+
 @router.post("/delete")
 def delete_adoption_submit(
     request: Request,

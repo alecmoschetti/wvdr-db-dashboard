@@ -190,11 +190,6 @@ def update_adoption(adoption_id: int, form_data: dict):
 
 
 def return_dog(adoption_id: int, form_data: dict):
-    conn = get_db_conn()
-
-    if not conn:
-        return 0
-
     adoption = get_adoption(adoption_id)
 
     if adoption is None:
@@ -215,10 +210,8 @@ def delete_adoption(adoption_id: int) -> int:
     cursor = conn.cursor()
 
     try:
-        result = cursor.callproc(
-            "sp_adoption_delete",
-            (adoption_id, 0),
-        )
+        args = (adoption_id, 0)
+        result = cursor.callproc("sp_adoption_delete", args)
 
         return result[-1]
 

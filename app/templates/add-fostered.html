@@ -11,8 +11,8 @@
               id="create_fostered_home"
               action="/fostered/create">
             <div class="form-field">
-                <label for="create_fostered">Dog:</label>
-                <select name="create_fostered_dog_id" id="create_fostered" required>
+                <label for="create_fostered_dog_id">Dog:</label>
+                <select name="create_fostered_dog_id" id="create_fostered_dog_id" required>
                     <option value disabled selected hidden>Please select a dog.</option>
                     {% for dog in fosterable_dogs %}
                         {% set total_months = (today.year - dog.dateOfBirth.year) * 12
@@ -31,22 +31,29 @@
                                 ~ " year"
                             ~ ("s" if years != 1 else "") %}
                         {% endif %}
-                        <option value="{{ dog.dogID }}">
-                            {{ dog.dogName }} - {{
-                                dog.primaryBreed }}{% if dog.secondaryBreed %} / {{
-                                dog.secondaryBreed }}{% endif %} - {{ age }} old</option>
+                        <option value="{{ dog.dogID }}"
+                                {% if dog.dogID == form_data.dogID %}selected{% endif %}>
+                            {{ dog.dogName }} -
+                            {{ dog.primaryBreed }}{% if dog.secondaryBreed %} / {{ dog.secondaryBreed }}{% endif %}
+                            - {{ age }} old
+                        </option>
                     {% endfor %}
                 </select>
             </div>
             <div class="form-field">
-                <label for="create_fostered">Foster Parent:</label>
-                <select name="create_fostered_foster_id" id="create_fostered" required>
-                    <option value disabled selected hidden>Please select a foster
-                    parent.</option>
+                <label for="create_fostered_foster_id">Foster Parent:</label>
+                <select name="create_fostered_foster_id"
+                        id="create_fostered_foster_id"
+                        required>
+                    <option value disabled selected hidden>
+                        Please select a foster
+                        parent.
+                    </option>
                     {% for foster in fosters %}
-                        <option value="{{ foster.fosterID }}">
-                            {{ foster.firstName }} {{ foster.lastName }} - {{
-                                foster.email }} - {{ foster.phone }} - {{ foster.city }}
+                        <option value="{{ foster.fosterID }}"
+                                {% if foster.fosterID == form_data.fosterID %}selected{% endif %}>
+                            {{ foster.firstName }} {{ foster.lastName }} -
+                            {{ foster.email }} - {{ foster.phone }} - {{ foster.city }}
                         </option>
                     {% endfor %}
                 </select>
@@ -56,6 +63,7 @@
                 <input type="date"
                        name="create_fostered_startDate"
                        id="create_fostered_startDate"
+                       value="{{ form_data.startDate | default(today, true) }}"
                        required>
             </div>
             <input type="submit">

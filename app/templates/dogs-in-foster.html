@@ -8,17 +8,23 @@
     {% if error %}
         <p class="error-message">{{ error }}</p>
     {% endif %}
-    {% if success %}
-        <p class="success-message">{{ success }}</p>
-    {% endif %}
     {% if fostered %}
         <section>
             <table>
                 <thead>
                     <tr>
-                        {% for key in fostered[0].keys() %}
-                            <th>{{ key }}</th>
-                        {% endfor %}
+                        <th>Foster Record ID</th>
+                        <th>Foster ID</th>
+                        <th>Dog ID</th>
+                        <th>Foster Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Dog Name</th>
+                        <th>Primary Breed</th>
+                        <th>Secondary Breed</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Reason Ended</th>
                         <th></th>
                         <th></th>
                         <th></th>
@@ -28,6 +34,8 @@
                     {% for fosterdog in fostered %}
                         <tr>
                             <td>{{ fosterdog.fosteredID }}</td>
+                            <td>{{ fosterdog.fosterID }}</td>
+                            <td>{{ fosterdog.dogID }}</td>
                             <td>{{ fosterdog.fullName }}</td>
                             <td>{{ fosterdog.phone | default('', true) }}</td>
                             <td>{{ fosterdog.email | default('', true) }}</td>
@@ -47,7 +55,9 @@
                                 </form>
                             </td>
                             <td>
-                                {% if fosterdog.endDate is none %}
+                                {% if fosterdog.endDate %}
+                                    Returned
+                                {% else %}
                                     <form method="get" action="/fostered/return" class="edit_fostered_form">
                                         <input type="hidden"
                                                name="return_fostered_id"
@@ -57,7 +67,14 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <button type="submit">Force Delete</button>
+                                <form method="POST"
+                                      action="/fostered/delete"
+                                      onsubmit="return confirm('Are you sure you want to permanently delete this foster care record?');">
+                                    <input type="hidden"
+                                           name="delete_fostered_id"
+                                           value="{{ fosterdog.fosteredID }}">
+                                    <button type="submit">Force Delete</button>
+                                </form>
                             </td>
                         </tr>
                     {% endfor %}

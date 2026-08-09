@@ -6,66 +6,91 @@
         <p class="error-message">{{ error }}</p>
     {% endif %}
     {% if form_data.endDate is none %}
-        <p class="info-message">
-            Note: If you wanted to return the dog, please use the Return Dog button
-            instead.
-        </p>
+        <p class="info-message">Note: If you wanted to return the dog, please use the Return Dog button instead.</p>
     {% endif %}
     {% if form_data %}
-        <section>
-            <table>
-                <thead>
-                    <tr>
-                        <th>fostered ID</th>
-                        <th>Foster Name</th>
-                        <th>Phone</th>
-                        <th>E-mail</th>
-                        <th>Dog's Name</th>
-                        <th>Primary Breed</th>
-                        <th>Secondary Breed</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>{{ fostered_id }}</td>
-                        <td>{{ form_data.fullName }}</td>
-                        <td>{{ form_data.phone | default('', true) }}</td>
-                        <td>{{ form_data.email | default('', true) }}</td>
-                        <td>{{ form_data.dogName }}</td>
-                        <td>{{ form_data.primaryBreed }}</td>
-                        <td>{{ form_data.secondaryBreed | default('', true) }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
         <form method="POST"
               class="cuForm"
               id="update_fostered_form"
               action="/fostered/update">
-            <div class="form-field">
-                <label for="update_fostered_startDate">Start Date:</label>
-                <input type="date"
-                       name="update_fostered_startDate"
-                       id="update_fostered_startDate"
-                       value="{{ form_data.startDate }}"
-                       required>
-            </div>
+            <section>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Foster Record ID</th>
+                            <th>Foster</th>
+                            <th>Dog</th>
+                            <th>Start Date</th>
+                            {% if form_data.endDate is not none %}
+                                <th>End Date</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>{{ fostered_id }}</td>
+                            <td>
+                                <select name="update_fostered_fosterID"
+                                        id="update_fostered_fosterID"
+                                        required>
+                                    {% for foster in fosters %}
+                                        <option value="{{ foster.fosterID }}"
+                                                {% if foster.fosterID == form_data.fosterID %}selected{% endif %}>
+                                            {{ foster.firstName }} {{ foster.lastName }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <select name="update_fostered_dogID" id="update_fostered_dogID" required>
+                                    <option value="{{ form_data.dogID }}" selected>
+                                        {{ form_data.dogName }} -
+                                        {{ form_data.primaryBreed }}
+                                        {% if form_data.secondaryBreed %}
+                                            / {{ form_data.secondaryBreed }}
+                                        {% endif %}
+                                    </option>
+                                    {% for dog in dogs %}
+                                        <option value="{{ dog.dogID }}">
+                                            {{ dog.dogName }} -
+                                            {{ dog.primaryBreed }}
+                                            {% if dog.secondaryBreed %}
+                                                / {{ dog.secondaryBreed }}
+                                            {% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <input type="date"
+                                       name="update_fostered_startDate"
+                                       id="update_fostered_startDate"
+                                       value="{{ form_data.startDate }}"
+                                       required>
+                            </td>
+                            {% if form_data.endDate is not none %}
+                                <td>
+                                    <input type="date"
+                                           name="update_fostered_endDate"
+                                           id="update_fostered_endDate"
+                                           value="{{ form_data.endDate | default('', true) }}">
+                                </td>
+                            {% endif %}
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
             {% if form_data.endDate is not none %}
                 <div class="form-field">
-                    <label for="update_fostered_endDate">Return Date:</label>
-                    <input type="date"
-                           name="update_fostered_endDate"
-                           id="update_fostered_endDate"
-                           value="{{ form_data.endDate | default('', true) }}">
-                </div>
-                <div class="form-field">
-                    <label for="update_fostered_reasonEnded">Return Reason:</label>
-                    <textarea name="update_fostered_reasonEnded" id="update_fostered_reasonEnded" rows="4" placeholder="Enter the return reason here.">
-            {{- form_data.reasonEnded | default('', true) -}}</textarea>
+                    <label for="update_fostered_reasonEnded">Reason Ended:</label>
+                    <textarea name="update_fostered_reasonEnded"
+                              id="update_fostered_reasonEnded"
+                              rows="4"
+                              placeholder="Enter the reason here.">{{- form_data.reasonEnded | default('', true) -}}</textarea>
                 </div>
             {% endif %}
             <input type="hidden" name="update_fostered_id" value="{{ fostered_id }}">
-            <input type="submit">
+            <input type="submit" style="width: 100%;">
         </form>
     {% endif %}
 {% endblock %}

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request, Form
+from fastapi.responses import RedirectResponse
 from datetime import date
 
 from app.deps import TemplatesDep
@@ -9,6 +10,7 @@ from app.data.fostered import (
     return_dog,
     get_dog_in_foster,
     update_fostered,
+    delete_fostered,
 )
 from app.data.fosters import get_fosters
 
@@ -32,8 +34,9 @@ def add_fostered_page(request: Request, templates: TemplatesDep):
         name="add-fostered.html",
         context={
             "fosterable_dogs": get_fosterable_dogs(),
-            "fosters": get_fosters(),
+            "fosters": get_fosters(active_only=True),
             "today": date.today(),
+            "form_data": {},
         },
     )
 
@@ -55,16 +58,9 @@ def add_fostered_submit(
     new_foster_id = create_fostered(form_data)
 
     if new_foster_id is not None:
-        return templates.TemplateResponse(
-            request=request,
-            name="dogs-in-foster.html",
-            context={
-                "fostered": get_dogs_in_foster(),
-                "success": "Successfully assigned dog with dogID "
-                + f"{create_fostered_dog_id} to foster home with fosterID "
-                + f"{create_fostered_foster_id}",
-            },
-            status_code=200,
+        return RedirectResponse(
+            url="/fostered",
+            status_code=303,
         )
 
     return templates.TemplateResponse(
@@ -72,9 +68,10 @@ def add_fostered_submit(
         name="add-fostered.html",
         context={
             "fosterable_dogs": get_fosterable_dogs(),
-            "fosters": get_fosters(),
+            "fosters": get_fosters(active_only=True),
             "today": date.today(),
-            "error": "An error occured when attempting to add the dog to the "
+            "form_data": form_data,
+            "error": "An error occurred when attempting to add the dog to the "
             + "foster home.",
         },
         status_code=400,
@@ -94,7 +91,7 @@ def navigate_return_page(
             name="dogs-in-foster.html",
             context={
                 "fostered": get_dogs_in_foster(),
-                "error": "Foster home with fosterID "
+                "error": "Foster care record with fosteredID "
                 f"{return_fostered_id} was not found.",
             },
             status_code=404,
@@ -138,7 +135,7 @@ def return_fostered_submit(
             name="dogs-in-foster.html",
             context={
                 "fostered": get_dogs_in_foster(),
-                "error": "Foster home with fosteredID "
+                "error": "Foster care record with fosteredID "
                 f"{return_fostered_id} was not found.",
             },
             status_code=404,
@@ -146,14 +143,17 @@ def return_fostered_submit(
 
     fostered.update(form_data)
 
-    if form_data.get("endDate") and form_data["endDate"] < form_data["startDate"]:
+    if (
+        form_data.get("endDate")
+        and form_data["endDate"] < form_data["startDate"]
+    ):
 
         return templates.TemplateResponse(
             request=request,
             name="return-fostered-dog.html",
             context={
                 "form_data": fostered,
-                "error": "Return date can't be before the adoption date.",
+                "error": "Return date can't be before the fostering date.",
                 "fostered_id": return_fostered_id,
             },
             status_code=400,
@@ -165,7 +165,8 @@ def return_fostered_submit(
             name="return-fostered-dog.html",
             context={
                 "form_data": fostered,
-                "error": "A return date is required to submit " + "a return reason.",
+                "error": "A return date is required to submit "
+                + "a return reason.",
                 "fostered_id": return_fostered_id,
             },
             status_code=400,
@@ -173,27 +174,21 @@ def return_fostered_submit(
 
     returned_foster = return_dog(return_fostered_id, form_data)
 
-    if returned_foster is False:
+    if not returned_foster:
         return templates.TemplateResponse(
             request=request,
             name="dogs-in-foster.html",
             context={
                 "fostered": get_dogs_in_foster(),
-                "error": "Error returning dog from foster home with "
+                "error": "Error returning dog from foster care record with "
                 + f"fosteredID {return_fostered_id}.",
             },
-            status_code=404,
+            status_code=400,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="dogs-in-foster.html",
-        context={
-            "fostered": get_dogs_in_foster(),
-            "success": "Dog in foster home with fosteredID "
-            + f"{return_fostered_id} successfully returned.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/fostered",
+        status_code=303,
     )
 
 
@@ -211,7 +206,7 @@ def get_dog_in_foster_by_id(
             name="dogs-in-foster.html",
             context={
                 "fostered": get_dogs_in_foster(),
-                "error": "Foster home with fosteredID "
+                "error": "Foster care record with fosteredID "
                 f"{update_fostered_id} was not found.",
             },
             status_code=404,
@@ -220,15 +215,22 @@ def get_dog_in_foster_by_id(
     return templates.TemplateResponse(
         request=request,
         name="edit-fostered.html",
-        context={"form_data": fostered, "fostered_id": update_fostered_id},
+        context={
+            "form_data": fostered,
+            "fosters": get_fosters(),
+            "dogs": get_fosterable_dogs(),
+            "fostered_id": update_fostered_id,
+        },
     )
 
 
 @router.post("/update")
-def update_adoption_submit(
+def update_fostered_submit(
     request: Request,
     templates: TemplatesDep,
     update_fostered_id: int = Form(...),
+    update_fostered_fosterID: int = Form(...),
+    update_fostered_dogID: int = Form(...),
     update_fostered_startDate: date = Form(...),
     update_fostered_endDate: date | None = Form(None),
     update_fostered_reasonEnded: str | None = Form(None),
@@ -241,6 +243,8 @@ def update_adoption_submit(
         else None
     )
     form_data = {
+        "fosterID": update_fostered_fosterID,
+        "dogID": update_fostered_dogID,
         "startDate": update_fostered_startDate,
         "endDate": update_fostered_endDate,
         "reasonEnded": cleaned_return_reason,
@@ -254,7 +258,7 @@ def update_adoption_submit(
             name="dogs-in-foster.html",
             context={
                 "fostered": get_dogs_in_foster(),
-                "error": "Foster home with fosteredID "
+                "error": "Foster care record with fosteredID "
                 f"{update_fostered_id} was not found.",
             },
             status_code=404,
@@ -262,13 +266,18 @@ def update_adoption_submit(
 
     fostered.update(form_data)
 
-    if form_data.get("endDate") and form_data["endDate"] < form_data["startDate"]:
+    if (
+        form_data.get("endDate")
+        and form_data["endDate"] < form_data["startDate"]
+    ):
 
         return templates.TemplateResponse(
             request=request,
             name="edit-fostered.html",
             context={
                 "form_data": fostered,
+                "fosters": get_fosters(),
+                "dogs": get_fosterable_dogs(),
                 "error": "Return date can't be before the fostering date.",
                 "fostered_id": update_fostered_id,
             },
@@ -281,7 +290,10 @@ def update_adoption_submit(
             name="edit-fostered.html",
             context={
                 "form_data": fostered,
-                "error": "A return date is required to submit " + "a return reason.",
+                "fosters": get_fosters(),
+                "dogs": get_fosterable_dogs(),
+                "error": "A return date is required to submit "
+                + "a return reason.",
                 "fostered_id": update_fostered_id,
             },
             status_code=400,
@@ -289,25 +301,45 @@ def update_adoption_submit(
 
     edited_fostered = update_fostered(update_fostered_id, form_data)
 
-    if edited_fostered is False:
+    if not edited_fostered:
         return templates.TemplateResponse(
             request=request,
             name="dogs-in-foster.html",
             context={
                 "fostered": get_dogs_in_foster(),
-                "error": "Error updating active foster home with fosteredID "
-                f"{update_fostered_id}.",
+                "error": "Error updating active foster care record with "
+                + f"fosteredID {update_fostered_id}.",
             },
-            status_code=404,
+            status_code=409,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="dogs-in-foster.html",
-        context={
-            "fostered": get_dogs_in_foster(),
-            "success": "Successfully modified foster home with fosteredID "
-            f"{update_fostered_id}.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/fostered",
+        status_code=303,
+    )
+
+
+@router.post("/delete")
+def delete_fostered_submit(
+    request: Request,
+    templates: TemplatesDep,
+    delete_fostered_id: int = Form(...),
+):
+    deleted_foster_record = delete_fostered(delete_fostered_id)
+
+    if not deleted_foster_record:
+        return templates.TemplateResponse(
+            request=request,
+            name="dogs-in-foster.html",
+            context={
+                "fostered": get_dogs_in_foster(),
+                "error": "Error deleting active foster care record with "
+                + f"fosteredID {delete_fostered_id}.",
+            },
+            status_code=400,
+        )
+
+    return RedirectResponse(
+        url="/fostered",
+        status_code=303,
     )

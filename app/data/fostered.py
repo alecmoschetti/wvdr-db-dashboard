@@ -2,6 +2,35 @@ from app.data.db import get_db_conn
 from mysql.connector import Error
 
 
+# Only executes if a dog is not currently fostered or adopted.
+def create_fostered(form_data: dict):
+    conn = get_db_conn()
+
+    if not conn:
+        return None
+
+    cursor = conn.cursor()
+
+    try:
+        args = (
+            form_data["fosterID"],
+            form_data["dogID"],
+            form_data["startDate"],
+            0,
+        )
+
+        result = cursor.callproc("sp_fostered_create", args)
+
+        return result[-1]
+
+    except Error:
+        return None
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
 def get_fosterable_dogs():
     conn = get_db_conn()
 
@@ -55,6 +84,8 @@ def get_dogs_in_foster():
     query = """
             SELECT
                 Fostered.fosteredID,
+                Fostered.fosterID,
+                Fostered.dogID,
                 CONCAT(People.firstName,' ', People.lastName) AS fullName,
                 People.phone,
                 People.email,
@@ -97,6 +128,8 @@ def get_dog_in_foster(fostered_id: int):
     query = """
             SELECT
                 Fostered.fosteredID,
+                Fostered.fosterID,
+                Fostered.dogID,
                 CONCAT(People.firstName,' ', People.lastName) AS fullName,
                 People.phone,
                 People.email,
@@ -132,61 +165,30 @@ def get_dog_in_foster(fostered_id: int):
         conn.close()
 
 
-# Only executes if a dog is not currently fostered or adopted.
-def create_fostered(form_data: dict):
+def update_fostered(fostered_id: int, form_data: dict):
     conn = get_db_conn()
 
     if not conn:
-        return None
+        return 0
 
     cursor = conn.cursor()
 
-    query = """
-        INSERT INTO Fostered (
-            fosterID,
-            dogID,
-            startDate
-        )
-        SELECT %s, %s, %s
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM Fostered
-            WHERE dogID = %s
-              AND endDate IS NULL
-        )
-        AND NOT EXISTS (
-            SELECT 1
-            FROM Adoptions
-            WHERE dogID = %s
-              AND returnDate IS NULL
-        );
-    """
-
-    values = (
-        form_data["fosterID"],
-        form_data["dogID"],
-        form_data["startDate"],
-        form_data["dogID"],
-        form_data["dogID"],
-    )
-
     try:
-        cursor.execute(query, values)
+        args = (
+            form_data["fosterID"],
+            form_data["dogID"],
+            form_data["startDate"],
+            form_data.get("endDate"),
+            form_data.get("reasonEnded"),
+            fostered_id,
+            0,
+        )
+        result = cursor.callproc("sp_fostered_update", args)
 
-        # Stop if the dog is currently fostered or adopted.
-        if cursor.rowcount == 0:
-            conn.rollback()
-            return None
-
-        new_fostered_id = cursor.lastrowid
-
-        conn.commit()
-
-        return new_fostered_id
+        return result[-1]
 
     except Error:
-        conn.rollback()
-        return None
+        return 0
 
     finally:
         cursor.close()
@@ -194,79 +196,33 @@ def create_fostered(form_data: dict):
 
 
 def return_dog(fostered_id: int, form_data: dict):
+    fostered = get_dog_in_foster(fostered_id)
+
+    if fostered is None:
+        return 0
+
+    fostered["endDate"] = form_data["endDate"]
+    fostered["reasonEnded"] = form_data.get("reasonEnded")
+
+    return update_fostered(fostered_id, fostered)
+
+
+def delete_fostered(fostered_id: int) -> int:
     conn = get_db_conn()
 
     if not conn:
-        return False
-
-    query = """
-            UPDATE Fostered
-            SET
-                endDate = %s,
-                reasonEnded = %s
-            WHERE fosteredID = %s;
-            """
-
-    values = (
-        form_data.get("endDate"),
-        form_data.get("reasonEnded"),
-        fostered_id,
-    )
-
-    cursor = conn.cursor(dictionary=True)
-
-    try:
-        cursor.execute(query, values)
-
-        if cursor.rowcount == 0:
-            conn.rollback()
-            return False
-
-        conn.commit()
-        return True
-
-    except Error:
-        conn.rollback()
-        return False
-
-    finally:
-        cursor.close()
-        conn.close()
-
-
-def update_fostered(fostered_id: int, form_data: dict):
-    conn = get_db_conn()
-
-    if not conn:
-        return False
+        return 0
 
     cursor = conn.cursor()
 
-    query = """
-            UPDATE Fostered
-            SET
-                startDate = %s,
-                endDate = %s,
-                reasonEnded = %s
-            WHERE fosteredID = %s;
-            """
-
-    values = (
-        form_data["startDate"],
-        form_data.get("endDate"),
-        form_data.get("reasonEnded"),
-        fostered_id,
-    )
-
     try:
-        cursor.execute(query, values)
-        conn.commit()
+        args = (fostered_id, 0)
+        result = cursor.callproc("sp_fostered_delete", args)
 
-        return True
+        return result[-1]
 
     except Error:
-        conn.rollback()
-        return False
+        return 0
 
     finally:
         cursor.close()

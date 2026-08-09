@@ -61,7 +61,7 @@ def get_foster(foster_id):
         conn.close()
 
 
-def get_fosters():
+def get_fosters(active_only=False):
     conn = get_db_conn()
 
     if not conn:
@@ -84,9 +84,13 @@ def get_fosters():
             FROM Fosters
             JOIN People
                 ON Fosters.personID = People.personID
-            ORDER BY People.lastName ASC
             """
     cursor = conn.cursor(dictionary=True)
+
+    if active_only:
+        query += " WHERE isActive = 1"
+
+    query += " ORDER BY People.lastName ASC"
 
     try:
         cursor.execute(query)
@@ -99,7 +103,7 @@ def get_fosters():
 
 
 def get_eligible_fosters():
-    """Get all people from Peoples are not currently registered as Fosters"""
+    """Get all people from People who are not registered as Fosters"""
     conn = get_db_conn()
 
     if not conn:
