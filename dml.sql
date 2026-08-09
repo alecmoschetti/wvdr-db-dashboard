@@ -1,17 +1,17 @@
-/* @@@@@@@@@ DML for the Willamette Valey Dog Rescue Database project @@@@@@@@@@
+/* @@@@@@@@@ DML for the Willamette Valley Dog Rescue Database project @@@@@@@@
 -- Authors:     Richard Larson & Alec Moschetti
 -- Group:       7
 -- Course:      CS 340 Summer 2026
--- Date:        Wednesday July 29th, 2026
+-- Date:        Sunday August 9th, 2026
 -- Description:
 --              DML for all DB CRUD queries,
---              any variable preceded by an @ will be acquired from the backend.
+--              any variable preceded by @ will be acquired from the backend.
 -- Sources:
 --  [1] https://mysqltutorial.org/mysql-string-functions/mysql-concat/
 --  [2] https://www.mysqltutorial.org/mysql-basics/mysql-exists/
--- @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ */
+-- @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ */
 
--- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ DOGS @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+-- @@@@@@@@@@@@@@@@@@@@@@@@@@@@ DOGS @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 -- Get all dogs for the Dogs page, which displays information of each dog
 -- Joins with the Breeds lookup table to convert BreedIds to breedNames.
 
@@ -371,7 +371,7 @@ LEFT JOIN Breeds AS SecondaryBreed
 WHERE Fostered.fosteredID = @fosteredID;
 
 -- Updates a Fostered entry. Ensures no conflicts will occur by comparing 
--- against existing Fosters and Adopters.
+-- against existing Fostered and Adoption records.
 UPDATE Fostered SET
     fosterID = @fosterID,
     dogID = @dogID,
@@ -384,7 +384,7 @@ AND (
     OR (
         NOT EXISTS (
             SELECT 1 FROM Fostered WHERE dogID = @dogID
-            AND endDate IS NULL AND fosteredID <> inFosteredID
+            AND endDate IS NULL AND fosteredID <> @fosteredID
         )
         AND NOT EXISTS (
             SELECT 1 FROM Adoptions WHERE dogID = @dogID
@@ -449,7 +449,7 @@ JOIN Breeds AS PrimaryBreed
 LEFT JOIN Breeds AS SecondaryBreed
     ON Dogs.secondaryBreedID = SecondaryBreed.breedID;
 
--- Retrives a single adoption record. Used for the edit and return features.
+-- Retrieves a single adoption record. Used for the edit and return features.
 SELECT
     Adoptions.adoptionID,
     Adoptions.adopterID,
