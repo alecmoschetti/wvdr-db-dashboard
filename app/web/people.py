@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request, Form
+from fastapi.responses import RedirectResponse
 
 from app.core.helpers import get_today_date
 from app.deps import TemplatesDep
@@ -83,7 +84,9 @@ def validate_person_data(form_data: dict) -> str | None:
         "zip",
     ]
 
-    missing_fields = [field for field in required_fields if not form_data.get(field)]
+    missing_fields = [
+        field for field in required_fields if not form_data.get(field)
+    ]
 
     if missing_fields:
         return "All required fields must be filled out."
@@ -158,15 +161,9 @@ def add_person_submit(
     create_person_id = create_person(form_data)
 
     if create_person_id is not None:
-        return templates.TemplateResponse(
-            request=request,
-            name="people.html",
-            context={
-                "people": get_people(),
-                "success": "Successfully added new person "
-                f'"{form_data["firstName"]} {form_data["lastName"]}"',
-            },
-            status_code=200,
+        return RedirectResponse(
+            url="/people",
+            status_code=303,
         )
 
     return templates.TemplateResponse(
@@ -174,7 +171,8 @@ def add_person_submit(
         name="add-person.html",
         context={
             "states": STATES,
-            "error": "An error occured when attempting to create " + "a new person.",
+            "error": "An error occurred when attempting to create "
+            + "a new person.",
             "form_data": form_data,
         },
         status_code=400,
@@ -195,7 +193,8 @@ def get_person_by_id(
             name="people.html",
             context={
                 "people": get_people(),
-                "error": "Person with personID " f"{update_person_id} was not found.",
+                "error": "Person with personID "
+                f"{update_person_id} was not found.",
             },
             status_code=404,
         )
@@ -268,15 +267,9 @@ def update_person_submit(
             status_code=409,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="people.html",
-        context={
-            "people": get_people(),
-            "success": "Successfully updated person with personID "
-            f"{update_person_id}.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/people",
+        status_code=303,
     )
 
 
@@ -300,13 +293,7 @@ def delete_person_by_id(
             status_code=409,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="people.html",
-        context={
-            "people": get_people(),
-            "success": "Successfully deleted person with personID "
-            f"{delete_person_id}.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/people",
+        status_code=303,
     )
