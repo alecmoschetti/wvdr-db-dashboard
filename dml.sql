@@ -426,8 +426,8 @@ UPDATE Fostered
 -- Retrieves all adoption records. Used on the main Adoptions page.
 SELECT
     Adoptions.adoptionID,
-    Adoptions.dogID,
     Adoptions.adopterID,
+    Adoptions.dogID,
     CONCAT(People.firstName, ' ', People.lastName) AS fullName,
     People.phone,
     People.email,
@@ -452,8 +452,8 @@ LEFT JOIN Breeds AS SecondaryBreed
 -- Retrives a single adoption record. Used for the edit and return features.
 SELECT
     Adoptions.adoptionID,
-    Adoptions.dogID,
     Adoptions.adopterID,
+    Adoptions.dogID,
     CONCAT(People.firstName, ' ', People.lastName) AS fullName,
     People.phone,
     People.email,

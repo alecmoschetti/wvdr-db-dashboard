@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request, Form
+from fastapi.responses import RedirectResponse
 from datetime import date
 
 from app.deps import TemplatesDep
@@ -9,6 +10,7 @@ from app.data.adoptions import (
     get_adoptable_dogs,
     create_adoption,
     return_dog,
+    delete_adoption,
 )
 from app.data.adopters import get_adopters
 
@@ -54,17 +56,10 @@ def add_adoption_submit(
 
     new_adoption_id = create_adoption(form_data)
 
-    if new_adoption_id is not None:
-        return templates.TemplateResponse(
-            request=request,
-            name="adoptions.html",
-            context={
-                "adoptions": get_adoptions(),
-                "success": "Successfully assigned dog with dogID "
-                + f"{create_adoption_dog_id} to adopter with adopterID "
-                + f"{create_adoption_adopter_id}",
-            },
-            status_code=200,
+    if new_adoption_id:
+        return RedirectResponse(
+            url="/adoptions",
+            status_code=303,
         )
 
     return templates.TemplateResponse(
@@ -74,7 +69,8 @@ def add_adoption_submit(
             "adoptable_dogs": get_adoptable_dogs(),
             "adopters": get_adopters(),
             "today": date.today(),
-            "error": "An error occured when attempting to execute " + "the adoption.",
+            "error": "An error occured when attempting to execute "
+            + "the adoption.",
         },
         status_code=400,
     )
@@ -87,7 +83,7 @@ def navigate_return_page(
 
     adoption = get_adoption(return_adoption_id)
 
-    if adoption is None:
+    if not adoption:
         return templates.TemplateResponse(
             request=request,
             name="adoptions.html",
@@ -102,7 +98,10 @@ def navigate_return_page(
     return templates.TemplateResponse(
         request=request,
         name="return-adopted-dog.html",
-        context={"form_data": adoption, "adoption_id": return_adoption_id},
+        context={
+            "form_data": adoption,
+            "adoption_id": return_adoption_id,
+        },
         status_code=200,
     )
 
@@ -112,7 +111,6 @@ def return_adoption_submit(
     request: Request,
     templates: TemplatesDep,
     return_adoption_id: int = Form(...),
-    return_adoption_adoptionDate: date = Form(...),
     return_adoption_returnDate: date = Form(...),
     return_adoption_returnReason: str | None = Form(None),
 ):
@@ -124,7 +122,6 @@ def return_adoption_submit(
         else None
     )
     form_data = {
-        "adoptionDate": return_adoption_adoptionDate,
         "returnDate": return_adoption_returnDate,
         "returnReason": cleaned_return_reason,
     }
@@ -145,10 +142,7 @@ def return_adoption_submit(
 
     adoption.update(form_data)
 
-    if (
-        form_data.get("returnDate")
-        and form_data["returnDate"] < form_data["adoptionDate"]
-    ):
+    if return_adoption_returnDate < adoption["adoptionDate"]:
 
         return templates.TemplateResponse(
             request=request,
@@ -167,7 +161,8 @@ def return_adoption_submit(
             name="return-adopted-dog.html",
             context={
                 "form_data": adoption,
-                "error": "A return date is required to submit " + "a return reason.",
+                "error": "A return date is required to submit "
+                + "a return reason.",
                 "adoption_id": return_adoption_id,
             },
             status_code=400,
@@ -175,7 +170,7 @@ def return_adoption_submit(
 
     returned_adoption = return_dog(return_adoption_id, form_data)
 
-    if returned_adoption is False:
+    if not returned_adoption:
         return templates.TemplateResponse(
             request=request,
             name="adoptions.html",
@@ -187,15 +182,9 @@ def return_adoption_submit(
             status_code=404,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="adoptions.html",
-        context={
-            "adoptions": get_adoptions(),
-            "success": "Adoption with adoption ID "
-            + f"{return_adoption_id} successfully returned.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/adoptions",
+        status_code=303,
     )
 
 
@@ -222,7 +211,12 @@ def get_adoption_by_id(
     return templates.TemplateResponse(
         request=request,
         name="edit-adoption.html",
-        context={"form_data": adoption, "adoption_id": update_adoption_id},
+        context={
+            "form_data": adoption,
+            "adopters": get_adopters(),
+            "dogs": get_adoptable_dogs(),
+            "adoption_id": update_adoption_id,
+        },
     )
 
 
@@ -231,6 +225,8 @@ def update_adoption_submit(
     request: Request,
     templates: TemplatesDep,
     update_adoption_id: int = Form(...),
+    update_adoption_adopterID: int = Form(...),
+    update_adoption_dogID: int = Form(...),
     update_adoption_adoptionDate: date = Form(...),
     update_adoption_returnDate: date | None = Form(None),
     update_adoption_returnReason: str | None = Form(None),
@@ -243,6 +239,8 @@ def update_adoption_submit(
         else None
     )
     form_data = {
+        "adopterID": update_adoption_adopterID,
+        "dogID": update_adoption_dogID,
         "adoptionDate": update_adoption_adoptionDate,
         "returnDate": update_adoption_returnDate,
         "returnReason": cleaned_return_reason,
@@ -274,6 +272,8 @@ def update_adoption_submit(
             name="edit-adoption.html",
             context={
                 "form_data": adoption,
+                "adopters": get_adopters(),
+                "dogs": get_adoptable_dogs(),
                 "error": "Return date can't be before the adoption date.",
                 "adoption_id": update_adoption_id,
             },
@@ -286,7 +286,10 @@ def update_adoption_submit(
             name="edit-adoption.html",
             context={
                 "form_data": adoption,
-                "error": "A return date is required to submit " + "a return reason.",
+                "adopters": get_adopters(),
+                "dogs": get_adoptable_dogs(),
+                "error": "A return date is required to submit "
+                + "a return reason.",
                 "adoption_id": update_adoption_id,
             },
             status_code=400,
@@ -294,7 +297,7 @@ def update_adoption_submit(
 
     edited_adoption = update_adoption(update_adoption_id, form_data)
 
-    if edited_adoption is False:
+    if not edited_adoption:
         return templates.TemplateResponse(
             request=request,
             name="adoptions.html",
@@ -306,13 +309,32 @@ def update_adoption_submit(
             status_code=404,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="adoptions.html",
-        context={
-            "adoptions": get_adoptions(),
-            "success": "Successfully modified adoption with adoptionID "
-            f"{update_adoption_id}.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/adoptions",
+        status_code=303,
+    )
+
+@router.post("/delete")
+def delete_adoption_submit(
+    request: Request,
+    templates: TemplatesDep,
+    delete_adoption_id: int = Form(...),
+):
+    deleted_adoption = delete_adoption(delete_adoption_id)
+
+    if not deleted_adoption:
+        return templates.TemplateResponse(
+            request=request,
+            name="adoptions.html",
+            context={
+                "adoptions": get_adoptions(),
+                "error": "Error deleting adoption with adoptionID "
+                f"{delete_adoption_id}.",
+            },
+            status_code=404,
+        )
+
+    return RedirectResponse(
+        url="/adoptions",
+        status_code=303,
     )

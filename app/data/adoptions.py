@@ -40,47 +40,6 @@ def get_adoptable_dogs():
         conn.close()
 
 
-def return_dog(adoption_id: int, form_data: dict):
-    conn = get_db_conn()
-
-    if not conn:
-        return False
-
-    query = """
-            UPDATE Adoptions
-            SET
-                returnDate = %s,
-                returnReason = %s
-            WHERE adoptionID = %s;
-            """
-
-    values = (
-        form_data.get("returnDate"),
-        form_data.get("returnReason"),
-        adoption_id,
-    )
-
-    cursor = conn.cursor(dictionary=True)
-
-    try:
-        cursor.execute(query, values)
-
-        if cursor.rowcount == 0:
-            conn.rollback()
-            return False
-
-        conn.commit()
-        return True
-
-    except Error:
-        conn.rollback()
-        return False
-
-    finally:
-        cursor.close()
-        conn.close()
-
-
 def get_adoptions():
     conn = get_db_conn()
 
@@ -90,6 +49,8 @@ def get_adoptions():
     query = """
             SELECT
                 Adoptions.adoptionID,
+                Adoptions.adopterID,
+                Adoptions.dogID,
                 CONCAT(People.firstName,' ', People.lastName) AS fullName,
                 People.phone,
                 People.email,
@@ -132,6 +93,8 @@ def get_adoption(adoption_id: int):
     query = """
             SELECT
                 Adoptions.adoptionID,
+                Adoptions.adopterID,
+                Adoptions.dogID,
                 CONCAT(People.firstName,' ', People.lastName) AS fullName,
                 People.phone,
                 People.email,
@@ -171,39 +134,48 @@ def update_adoption(adoption_id: int, form_data: dict):
     conn = get_db_conn()
 
     if not conn:
-        return False
+        return 0
 
     cursor = conn.cursor()
 
-    query = """
-            UPDATE Adoptions
-            SET
-                adoptionDate = %s,
-                returnDate = %s,
-                returnReason = %s
-            WHERE adoptionID = %s;
-            """
-
-    values = (
-        form_data["adoptionDate"],
-        form_data.get("returnDate"),
-        form_data.get("returnReason"),
-        adoption_id,
-    )
-
     try:
-        cursor.execute(query, values)
-        conn.commit()
+        args = (
+            form_data["dogID"],
+            form_data["adopterID"],
+            form_data["adoptionDate"],
+            form_data.get("returnDate"),
+            form_data.get("returnReason"),
+            adoption_id,
+            0,
+        )
 
-        return True
+        result = cursor.callproc("sp_adoption_update", args)
+
+        return result[-1]
 
     except Error:
-        conn.rollback()
-        return False
+        return 0
 
     finally:
         cursor.close()
         conn.close()
+
+
+def return_dog(adoption_id: int, form_data: dict):
+    conn = get_db_conn()
+
+    if not conn:
+        return 0
+
+    adoption = get_adoption(adoption_id)
+
+    if adoption is None:
+        return 0
+
+    adoption["returnDate"] = form_data["returnDate"]
+    adoption["returnReason"] = form_data.get("returnReason")
+
+    return update_adoption(adoption_id, adoption)
 
 
 def create_adoption(form_data: dict):
@@ -268,6 +240,29 @@ def create_adoption(form_data: dict):
     except Error:
         conn.rollback()
         return None
+
+    finally:
+        cursor.close()
+        conn.close()
+
+def delete_adoption(adoption_id: int) -> int:
+    conn = get_db_conn()
+
+    if not conn:
+        return 0
+
+    cursor = conn.cursor()
+
+    try:
+        result = cursor.callproc(
+            "sp_adoption_delete",
+            (adoption_id, 0),
+        )
+
+        return result[-1]
+
+    except Error:
+        return 0
 
     finally:
         cursor.close()
