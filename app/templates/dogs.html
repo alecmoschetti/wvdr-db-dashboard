@@ -7,8 +7,6 @@
     </div>
     {% if error %}
         <p class="error-message">{{ error }}</p>
-    {% elif success %}
-        <p class="success-message">{{ success }}</p>
     {% endif %}
     <section>
         <table>
@@ -43,7 +41,6 @@
                             <form method="post"
                                   action="/dogs/delete"
                                   onsubmit="return confirm('Are you sure you want to delete dog ' + '{{ dog.dogName }}?')"
-                                  id="delete_dog_form"
                                   class="delete_dog_form">
                                 <input type="hidden" name="delete_dog_id" value="{{ dog.dogID }}">
                                 <button type="submit">Delete</button>
