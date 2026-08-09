@@ -11,6 +11,8 @@
                 <thead>
                     <tr>
                         <th>adoptionID</th>
+                        <th>adopterID</th>
+                        <th>dogID</th>
                         <th>Adopter Name</th>
                         <th>Phone</th>
                         <th>E-mail</th>
@@ -23,6 +25,8 @@
                 <tbody>
                     <tr>
                         <td>{{ adoption_id }}</td>
+                        <td>{{ form_data.adopterID }}</td>
+                        <td>{{ form_data.dogID }}</td>
                         <td>{{ form_data.fullName }}</td>
                         <td>{{ form_data.phone | default('', true) }}</td>
                         <td>{{ form_data.email | default('', true) }}</td>

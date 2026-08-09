@@ -70,7 +70,7 @@ def get_adopters():
 
 
 def get_eligible_adopters():
-    """Get all people from Peoples are not currently registered as adopters"""
+    """Get all people from People who are not currently registered as an adopter"""
     conn = get_db_conn()
 
     if not conn:

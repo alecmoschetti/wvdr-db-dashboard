@@ -8,9 +8,6 @@
     {% if error %}
         <p class="error-message">{{ error }}</p>
     {% endif %}
-    {% if success %}
-        <p class="success-message">{{ success }}</p>
-    {% endif %}
     {% if adoptions %}
         <section>
             <table>
@@ -28,6 +25,8 @@
                     {% for adoption in adoptions %}
                         <tr>
                             <td>{{ adoption.adoptionID }}</td>
+                            <td>{{ adoption.adopterID }}</td>
+                            <td>{{ adoption.dogID }}</td>
                             <td>{{ adoption.fullName }}</td>
                             <td>{{ adoption.phone | default('', true) }}</td>
                             <td>{{ adoption.email | default('', true) }}</td>
@@ -59,7 +58,14 @@
                                 </td>
                             {% endif %}
                             <td>
-                                <button type="submit">Force Delete</button>
+                                <form method="POST"
+                                      action="/adoptions/delete"
+                                      onsubmit="return confirm('Are you sure you want to permanently delete this adoption record?');">
+                                    <input type="hidden"
+                                           name="delete_adoption_id"
+                                           value="{{ adoption.adoptionID }}">
+                                    <button type="submit">Force Delete</button>
+                                </form>
                             </td>
                         </tr>
                     {% endfor %}
