@@ -5,7 +5,7 @@ import os
 
 import mysql.connector
 from dotenv import load_dotenv
-from mysql.connector import errorcode
+from mysql.connector import errorcode, Error
 
 load_dotenv()
 
@@ -18,8 +18,8 @@ MYSQL_DB = os.getenv("MYSQL_DB")
 
 def get_db_conn():
     """
-    Create and return a connection object which holds the MySQL server connection
-    to then create cursors with via the `cursor()` method.
+    Create and return a connection object which holds the MySQL server
+    connection to then create cursors with via the `cursor()` method.
     Returns None on failure.
     """
     # The following error handling try/except block adapted from:
@@ -44,16 +44,20 @@ def get_db_conn():
 
 
 def reset_db():
-    """
-    This is a stub for a RESET of the db from ddl.sql.
-    It's not needed yet, but for future project steps it will be.
-    """
     conn = get_db_conn()
-    if conn:
-        cursor = conn.cursor()
 
-        # open ddl file
-        # execute each query in file
+    if not conn:
+        return False
 
+    cursor = conn.cursor()
+
+    try:
+        cursor.callproc("sp_reset")
+        return True
+
+    except Error:
+        return False
+
+    finally:
         cursor.close()
         conn.close()
