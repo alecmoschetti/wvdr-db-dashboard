@@ -5,11 +5,12 @@
 -- Course:          CS 340 Summer 2026
 -- Date Modified:   Sunday August 9th, 2026
 -- Description:     This file defines stored procedures for all the CUD
---                  features of the DB.
+--                  and RESET DB features.
 --
 -- Sources:
 --  [1] https://canvas.oregonstate.edu/courses/2051721/pages/exploration-pl-slash-sql-quick-start-guide?module_item_id=26923360
 --  [2] https://dev.mysql.com/doc/refman/26.7/en/information-functions.html
+--  [3] https://www.mysqltutorial.org/mysql-basics/
 --
 -- AI Use:
 -- Stored procedures were authored by the project team.
@@ -72,7 +73,7 @@ BEGIN
 -- @@@@@@@@@@@@@@@@@@@@ Has FK dependencies  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
     -- isActive DEFAULT value for Fosters tables
-    -- adapted from source [2] mysqltutorial.org
+    -- adapted from source [3] mysqltutorial.org
     CREATE TABLE Fosters (
         fosterID INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         personID INT UNSIGNED NOT NULL UNIQUE,
