@@ -780,6 +780,13 @@ CREATE PROCEDURE sp_adoption_create (
 )
 BEGIN
     DECLARE rows_created INT;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET outAdoptionID = NULL;
+    END;
+
+    START TRANSACTION;
 
     INSERT INTO Adoptions (
         dogID,
@@ -808,8 +815,10 @@ BEGIN
             reasonEnded = 'Dog was adopted.'
         WHERE dogID = inDogID
         AND endDate IS NULL;
-        
+
+        COMMIT;
     ELSE
+        ROLLBACK;
         SET outAdoptionID = NULL;
 
     END IF;
