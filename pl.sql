@@ -28,6 +28,7 @@ BEGIN
 
     -- Reset database block.
     -- Important to drop tables in reverse dependency order for successful reset.
+    DROP TABLE IF EXISTS FosterDogs; -- Old name for Fostered
     DROP TABLE IF EXISTS Fostered; -- M:M junction table
     DROP TABLE IF EXISTS Adoptions; -- M:M junction table
     DROP TABLE IF EXISTS Dogs;
@@ -307,25 +308,25 @@ DROP PROCEDURE IF EXISTS sp_dog_create;
 DELIMITER //
 
 CREATE PROCEDURE sp_dog_create (
-    IN inDateOfBirth DATE,
     IN inDogName VARCHAR(255),
     IN inGender ENUM('Male', 'Female', 'Unknown'),
+    IN inDateOfBirth DATE,
     IN inPrimaryBreedID INT,
     IN inSecondaryBreedID INT,
     OUT outDogID INT
 )
 BEGIN
     INSERT INTO Dogs (
-        dateOfBirth,
         dogName,
         gender,
+        dateOfBirth,
         primaryBreedID,
         secondaryBreedID 
     ) 
     VALUES (
-        inDateOfBirth,
         inDogName,
         inGender,
+        inDateOfBirth,
         inPrimaryBreedID,
         inSecondaryBreedID
     );
@@ -340,9 +341,9 @@ DROP PROCEDURE IF EXISTS sp_dog_update;
 DELIMITER //
 
 CREATE PROCEDURE sp_dog_update (
-    IN inDateOfBirth DATE,
     IN inDogName VARCHAR(255),
     IN inGender ENUM('Male', 'Female', 'Unknown'),
+    IN inDateOfBirth DATE,
     IN inPrimaryBreedID INT,
     IN inSecondaryBreedID INT,
     IN inDogID INT,
@@ -350,9 +351,9 @@ CREATE PROCEDURE sp_dog_update (
 )
 BEGIN
     UPDATE Dogs SET 
-        dateOfBirth = inDateOfBirth,
         dogName = inDogName,
         gender = inGender,
+        dateOfBirth = inDateOfBirth,
         primaryBreedID = inPrimaryBreedID,
         secondaryBreedID = inSecondaryBreedID 
     WHERE dogID = inDogID;

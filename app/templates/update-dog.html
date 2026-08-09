@@ -8,7 +8,7 @@
     <form action="/dogs/update"
           method="POST"
           class="cuForm"
-          id="update_breed_form">
+          id="update_dog_form">
         <div class="form-field">
             <label for="dogName">Dog Name:</label>
             <input type="text"
@@ -20,7 +20,6 @@
         <div class="form-field">
             <label for="gender">Gender:</label>
             <select name="gender" id="updateGender" required>
-                <option value="">--Please select an option--</option>
                 <option {% if form_data.gender == "Male" %} selected {% endif %} value="Male">Male</option>
                 <option {% if form_data.gender == "Female" %} selected {% endif %}
                         value="Female">Female</option>
@@ -39,20 +38,23 @@
         <div class="form-field">
             <label for="primaryBreedID">Primary Breed:</label>
             <select name="primaryBreedID" id="primaryBreedID" required>
-                <option value="">--Please select a primary breed--</option>
                 {% for breed in breeds %}
-                    <option {% if form_data.primaryBreed == breed.breedName %} selected {% endif %}
-                            value="{{ breed.breedID }}">{{ breed.breedName }}</option>
+                    <option value="{{ breed.breedID }}"
+                            {% if breed.breedID == form_data.primaryBreedID %}selected{% endif %}>
+                        {{ breed.breedName }}
+                    </option>
                 {% endfor %}
             </select>
         </div>
         <div class="form-field">
             <label for="secondaryBreedID">Secondary Breed:</label>
             <select name="secondaryBreedID" id="secondaryBreedID">
-                <option value="">--Please select a secondary breed--</option>
+                <option value="">--No secondary breed--</option>
                 {% for breed in breeds %}
-                    <option {% if form_data.secondaryBreed == breed.breedName %} selected {% endif %}
-                            value="{{ breed.breedID }}">{{ breed.breedName }}</option>
+                    <option value="{{ breed.breedID }}"
+                            {% if breed.breedID == form_data.secondaryBreedID %}selected{% endif %}>
+                        {{ breed.breedName }}
+                    </option>
                 {% endfor %}
             </select>
         </div>
