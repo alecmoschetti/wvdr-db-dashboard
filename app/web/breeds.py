@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request, Form
+from fastapi.responses import RedirectResponse
 
 from app.deps import TemplatesDep
 from app.data.breeds import (
@@ -28,7 +29,9 @@ def add_breed_page(request: Request, templates: TemplatesDep):
 
 
 @router.post("/create")
-def add_breed(request: Request, templates: TemplatesDep, breedname: str = Form(...)):
+def add_breed(
+    request: Request, templates: TemplatesDep, breedname: str = Form(...)
+):
     breedname = breedname.strip().title()
 
     form_data = {"breedname": breedname}
@@ -38,7 +41,7 @@ def add_breed(request: Request, templates: TemplatesDep, breedname: str = Form(.
             request=request,
             name="add-breed.html",
             context={
-                "error": "The breedname field must be filled out.",
+                "error": "The breedName field must be filled out.",
                 "form_data": form_data,
             },
             status_code=400,
@@ -47,21 +50,16 @@ def add_breed(request: Request, templates: TemplatesDep, breedname: str = Form(.
     breed_id = create_breed(form_data["breedname"])
 
     if breed_id:
-        return templates.TemplateResponse(
-            request=request,
-            name="breeds.html",
-            context={
-                "breeds": get_breeds(),
-                "success": "Successfully added new breed.",
-            },
-            status_code=200,
+        return RedirectResponse(
+            url="/breeds",
+            status_code=303,
         )
 
     return templates.TemplateResponse(
         request=request,
         name="add-breed.html",
         context={
-            "error": "An error occurred when attempting to create a new breed.",
+            "error": "An error occurred when creating a new breed.",
             "form_data": form_data,
         },
         status_code=400,
@@ -69,7 +67,9 @@ def add_breed(request: Request, templates: TemplatesDep, breedname: str = Form(.
 
 
 @router.get("/update")
-def update_breed_page(request: Request, templates: TemplatesDep, update_breed_id: int):
+def update_breed_page(
+    request: Request, templates: TemplatesDep, update_breed_id: int
+):
     breed = get_breed(update_breed_id)
 
     if breed is None:
@@ -78,15 +78,19 @@ def update_breed_page(request: Request, templates: TemplatesDep, update_breed_id
             name="breeds.html",
             context={
                 "breeds": get_breeds(),
-                "error": f"Breed with breedID {update_breed_id} was not found.",
+                "error": f"Breed with breedID {update_breed_id} not found.",
             },
+            status_code=404,
         )
 
     return templates.TemplateResponse(
         request=request,
         name="update-breed.html",
         context={
-            "form_data": {"breedID": breed["breedID"], "breedName": breed["breedName"]}
+            "form_data": {
+                "breedID": breed["breedID"],
+                "breedName": breed["breedName"],
+            }
         },
     )
 
@@ -106,7 +110,7 @@ def update_breed(
             request=request,
             name="update-breed.html",
             context={
-                "error": "The breedname field must be filled out.",
+                "error": "The breedName field must be filled out.",
                 "form_data": form_data,
             },
             status_code=400,
@@ -117,20 +121,16 @@ def update_breed(
             request=request,
             name="update-breed.html",
             context={
-                "error": "An error occurred when attempting to update the selected breed.",
+                "error": "An error occurred when attempting to update the " +
+                "selected breed.",
                 "form_data": form_data,
             },
             status_code=400,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="breeds.html",
-        context={
-            "breeds": get_breeds(),
-            "success": "Successfully updated breed.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/breeds",
+        status_code=303,
     )
 
 
@@ -141,14 +141,9 @@ def delete_breed(
     entries_deleted = delete_breed_by_id(delete_breed_id)
 
     if entries_deleted:
-        return templates.TemplateResponse(
-            request=request,
-            name="breeds.html",
-            context={
-                "breeds": get_breeds(),
-                "success": f"Successfully deleted breed with breedID {delete_breed_id}",
-            },
-            status_code=200,
+        return RedirectResponse(
+            url="/breeds",
+            status_code=303,
         )
 
     return templates.TemplateResponse(

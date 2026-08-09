@@ -10,6 +10,32 @@ from app.data.db import get_db_conn
 from mysql.connector import Error
 
 
+def create_breed(breed_name: str) -> int | None:
+    """
+    This function calls the stored procedure to insert
+    the passed breed name argument into the Breeds table.
+
+    The use of result variable was based on the
+    MySQL Connector Developer docs [2]
+    """
+    conn = get_db_conn()
+
+    if not conn:
+        return None
+
+    cursor = conn.cursor()
+
+    try:
+        args = (breed_name, 0)
+        result = cursor.callproc("sp_breed_create", args)
+        return result[-1]  # The last parameter is the OUT parameter.
+    except Error:
+        return None
+    finally:
+        cursor.close()
+        conn.close()
+
+
 def get_breed(breed_id):
     conn = get_db_conn()
 
@@ -49,33 +75,7 @@ def get_breeds():
         cursor.execute(query)
         return cursor.fetchall()
     except Error:
-        return None
-    finally:
-        cursor.close()
-        conn.close()
-
-
-def create_breed(breed_name: str) -> int | None:
-    """
-    This function calls the stored procedure to insert
-    the passed breed name argument into the Breeds table.
-
-    The use of result variable was based on the
-    MySQL Connector Developmer docs [2]
-    """
-    conn = get_db_conn()
-
-    if not conn:
-        return None
-
-    cursor = conn.cursor()
-
-    try:
-        args = (breed_name, 0)
-        result = cursor.callproc("sp_breed_create", args)
-        return result[-1]  # The last parameter is the OUT parameter.
-    except Error:
-        return None
+        return []
     finally:
         cursor.close()
         conn.close()
@@ -123,7 +123,7 @@ def delete_breed_by_id(breed_id: int) -> int:
     try:
         args = (breed_id, 0)
         result = cursor.callproc("sp_breed_delete", args)
-        
+
         return result[-1]
     except Error:
         return 0

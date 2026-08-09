@@ -7,21 +7,9 @@
     </div>
     {% if error %}
         <p class="error-message">{{ error }}</p>
-    {% elif success %}
-        <p class="success-message">{{ success }}</p>
     {% endif %}
     {% if breeds %}
         <section>
-            <div class="select-search">
-                {# This select does nothing right now, but placeholder for later #}
-                <label for="breed-select">Choose a breed:</label>
-                <select name="breeds" id="breed-select">
-                    <option>--Please choose a breed--</option>
-                    {% for breed in breeds %}
-                        <option value="{{ breed.breedID }}">{{ breed.breedName }}</option>
-                    {% endfor %}
-                </select>
-            </div>
             <table>
                 <thead>
                     <tr>
