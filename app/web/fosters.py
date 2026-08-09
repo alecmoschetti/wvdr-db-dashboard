@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request, Form
+from fastapi.responses import RedirectResponse
 
 from app.core.helpers import get_today_date, validate_reg_date
 from app.deps import TemplatesDep
@@ -18,7 +19,9 @@ router = APIRouter(prefix="/fosters")
 @router.get("/")
 def fosters(request: Request, templates: TemplatesDep):
     return templates.TemplateResponse(
-        request=request, name="fosters.html", context={"fosters": get_fosters()}
+        request=request,
+        name="fosters.html",
+        context={"fosters": get_fosters()},
     )
 
 
@@ -73,19 +76,15 @@ def add_foster(
                 "form_data": foster,
                 "people": get_eligible_fosters(),
                 "today": get_today_date(),
-                "error": "An error occurred when attempting to create a new foster.",
+                "error": "An error occurred when attempting to create a new "
+                + "foster.",
             },
             status_code=400,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="fosters.html",
-        context={
-            "fosters": get_fosters(),
-            "success": "Successfully created a new foster.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/fosters",
+        status_code=303,
     )
 
 
@@ -101,7 +100,8 @@ def update_foster_page(
             name="fosters.html",
             context={
                 "fosters": get_fosters(),
-                "error": f"Foster with fosterID {update_foster_id} was not found.",
+                "error": f"Foster with fosterID {update_foster_id} was not "
+                + "found.",
             },
             status_code=404,
         )
@@ -109,13 +109,15 @@ def update_foster_page(
     return templates.TemplateResponse(
         request=request,
         name="update-foster.html",
-        context={"form_data": foster, "today": get_today_date()},
-        status_code=200,
+        context={
+            "form_data": foster,
+            "today": get_today_date(),
+        },
     )
 
 
 @router.post("/update")
-def update_dog(
+def update_foster(
     request: Request,
     templates: TemplatesDep,
     update_foster_id: int = Form(...),
@@ -152,37 +154,30 @@ def update_dog(
                 "form_data": foster,
                 "people": get_eligible_fosters(),
                 "today": get_today_date(),
-                "error": "An error occurred when attempting to update a foster.",
+                "error": "An error occurred when attempting to update a "
+                + "foster.",
             },
             status_code=400,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="fosters.html",
-        context={
-            "fosters": get_fosters(),
-            "success": "Successfully created a new foster.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/fosters",
+        status_code=303,
     )
 
 
 @router.post("/delete")
 def delete_foster(
-    request: Request, templates: TemplatesDep, delete_foster_id: int = Form(...)
+    request: Request,
+    templates: TemplatesDep,
+    delete_foster_id: int = Form(...),
 ):
     entries_deleted = delete_foster_by_id(delete_foster_id)
 
     if entries_deleted:
-        return templates.TemplateResponse(
-            request=request,
-            name="fosters.html",
-            context={
-                "fosters": get_fosters(),
-                "success": f"Successfully deleted foster with fosterID {delete_foster_id}",
-            },
-            status_code=200,
+        return RedirectResponse(
+            url="/fosters",
+            status_code=303,
         )
 
     return templates.TemplateResponse(
@@ -190,7 +185,8 @@ def delete_foster(
         name="fosters.html",
         context={
             "fosters": get_fosters(),
-            "error": f"Failed to delete foster with fosterID {delete_foster_id}",
+            "error": "Failed to delete foster with fosterID "
+            + f"{delete_foster_id}",
         },
         status_code=409,
     )

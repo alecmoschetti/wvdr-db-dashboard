@@ -12,32 +12,42 @@
         <div class="form-field">
             <label for="personID">Person Name:</label>
             <select name="personID" id="personID" required>
-                <option value="">--Please select a person--</option>
+                <option value>--Please select a person--</option>
                 {% for person in people %}
-                    <option value={{ person.personID }}>{{ person.firstName }} {{ person.lastName }}</option>
+                    <option value="{{ person.personID }}"
+                            {% if person.personID == form_data.personID %}selected{% endif %}>
+                        {{ person.firstName }} {{ person.lastName }}
+                    </option>
                 {% endfor %}
             </select>
         </div>
         <div class="form-field" id="isActiveBox">
             <label for="isActive">Is Active Foster?</label>
-            <input type="checkbox" name="isActive" checked />
+            <input type="checkbox"
+                   name="isActive"
+                   id="isActive"
+                   {% if form_data.isActive | default(true) %}checked{% endif %}>
         </div>
-        <div class="form-field" id="dogSizeBoxes">
-            <p>Dog Size Preference:</p>
-            <input type="radio" name="dogSizePreference" id="any" value="Any" checked />
-            <label for="any">Any</label>
-            <input type="radio" name="dogSizePreference" id="small" value="Small" />
-            <label for="small">Small</label>
-            <input type="radio" name="dogSizePreference" id="medium" value="Medium" />
-            <label for="Medium">Medium</label>
-            <input type="radio" name="dogSizePreference" id="large" value="Large" />
-            <label for="Large">Large</label>
+        <div class="form-field">
+            <label for="dogSizePreference">Dog Size Preference:</label>
+            <select name="dogSizePreference" id="dogSizePreference" required>
+                <option value="Any"
+                        {% if not form_data.dogSizePreference or form_data.dogSizePreference == "Any" %}selected{% endif %}>
+                    Any
+                </option>
+                <option value="Small"
+                        {% if form_data.dogSizePreference == "Small" %}selected{% endif %}>Small</option>
+                <option value="Medium"
+                        {% if form_data.dogSizePreference == "Medium" %}selected{% endif %}>Medium</option>
+                <option value="Large"
+                        {% if form_data.dogSizePreference == "Large" %}selected{% endif %}>Large</option>
+            </select>
         </div>
         <div class="form-field">
             <label for="registrationDate">Registration Date</label>
             <input type="date"
                    name="registrationDate"
-                   value="{{ today }}"
+                   value="{{ form_data.registrationDate | default(today, true) }}"
                    max="{{ today }}" />
         </div>
         <input type="submit" value="Submit">

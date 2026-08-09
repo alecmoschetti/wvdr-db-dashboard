@@ -176,9 +176,9 @@ SELECT
     Fosters.personID,
     isActive,
     dogSizePreference,
+    registrationDate,
     People.firstName,
-    People.lastName,
-    registrationDate
+    People.lastName
 FROM Fosters
 JOIN People ON Fosters.personID = People.personID
 WHERE fosterID = @fosterID;
