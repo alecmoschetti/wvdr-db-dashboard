@@ -2,6 +2,34 @@ from app.data.db import get_db_conn
 from mysql.connector import Error
 
 
+def create_adoption(form_data: dict):
+    conn = get_db_conn()
+
+    if not conn:
+        return None
+
+    cursor = conn.cursor()
+
+    try:
+        args = (
+            form_data["dogID"],
+            form_data["adopterID"],
+            form_data["adoptionDate"],
+            0,
+        )
+
+        result = cursor.callproc("sp_adoption_create", args)
+
+        return result[-1]
+
+    except Error:
+        return None
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
 def get_adoptable_dogs():
     conn = get_db_conn()
 
@@ -177,73 +205,6 @@ def return_dog(adoption_id: int, form_data: dict):
 
     return update_adoption(adoption_id, adoption)
 
-
-def create_adoption(form_data: dict):
-    conn = get_db_conn()
-
-    if not conn:
-        return None
-
-    cursor = conn.cursor()
-
-    query = """
-        INSERT INTO Adoptions (
-            dogID,
-            adopterID,
-            adoptionDate
-        )
-        SELECT %s, %s, %s
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM Adoptions
-            WHERE dogID = %s AND returnDate IS NULL
-            );
-            """
-
-    adoption_values = (
-        form_data["dogID"],
-        form_data["adopterID"],
-        form_data["adoptionDate"],
-        form_data["dogID"],
-    )
-
-    foster_query = """
-        UPDATE FosterDogs
-        SET endDate = %s,
-        reasonEnded = %s
-        WHERE dogID = %s AND endDate IS NULL;
-        """
-
-    foster_values = (
-        form_data["adoptionDate"],
-        "Dog was adopted.",
-        form_data["dogID"],
-    )
-
-    try:
-        cursor.execute(query, adoption_values)
-
-        # Stop early if dog is currently adopted
-        if cursor.rowcount == 0:
-            conn.rollback()
-            return None
-
-        adoption_id = cursor.lastrowid
-
-        # End any active foster assignments
-        cursor.execute(foster_query, foster_values)
-
-        conn.commit()
-
-        return adoption_id
-
-    except Error:
-        conn.rollback()
-        return None
-
-    finally:
-        cursor.close()
-        conn.close()
 
 def delete_adoption(adoption_id: int) -> int:
     conn = get_db_conn()
