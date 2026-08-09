@@ -3,10 +3,10 @@
 -- Authors:         Richard Larson & Alec Moschetti
 -- Group:           7
 -- Course:          CS 340 Summer 2026
--- Date Modified:   Tuesday August 4th, 2026
--- Description:     This file creates a stored procedure that resets the db
---                  by creating the schema structure for the database
---                  and inserting our sample data.
+-- Date Modified:   Sunday August 9th, 2026
+-- Description:     Data Definition Queries for the CS340 Portfolio Project.
+--                  This file creates the database schema, inserts sample data,
+--                  and defines the stored procedure used to reset the database.
 -- Sources:
 --  [1] https://devhints.io/mysql
 --  [2] https://www.mysqltutorial.org/mysql-basics/mysql-default
@@ -24,6 +24,10 @@ BEGIN
 
     -- Reset database block.
     -- Important to drop tables in reverse dependency order for successful reset.
+
+    -- Remove legacy table name if present to support reset on older database versions.
+    DROP TABLE IF EXISTS FosterDogs; -- Old name for Fostered
+
     DROP TABLE IF EXISTS Fostered; -- M:M junction table
     DROP TABLE IF EXISTS Adoptions; -- M:M junction table
     DROP TABLE IF EXISTS Dogs;

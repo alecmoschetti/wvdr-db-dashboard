@@ -3,13 +3,20 @@
 -- Authors:         Richard Larson & Alec Moschetti
 -- Group:           7
 -- Course:          CS 340 Summer 2026
--- Date Modified:   Saturday August 8th, 2026
+-- Date Modified:   Sunday August 9th, 2026
 -- Description:     This file defines stored procedures for all the CUD
 --                  features of the DB.
 --
 -- Sources:
 --  [1] https://canvas.oregonstate.edu/courses/2051721/pages/exploration-pl-slash-sql-quick-start-guide?module_item_id=26923360
 --  [2] https://dev.mysql.com/doc/refman/26.7/en/information-functions.html
+--
+-- AI Use:
+-- Stored procedures were authored by the project team.
+-- ChatGPT was used as a review tool to check completed procedures
+-- for syntax errors, typos, inconsistencies, and alignment with the
+-- Final Project rubric.
+
 -- @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 -- All syntax on stored procedures was adapted from the Canvas module exploration [1]
@@ -28,7 +35,10 @@ BEGIN
 
     -- Reset database block.
     -- Important to drop tables in reverse dependency order for successful reset.
+
+    -- Remove legacy table name if present to support reset on older database versions.
     DROP TABLE IF EXISTS FosterDogs; -- Old name for Fostered
+
     DROP TABLE IF EXISTS Fostered; -- M:M junction table
     DROP TABLE IF EXISTS Adoptions; -- M:M junction table
     DROP TABLE IF EXISTS Dogs;
@@ -672,6 +682,8 @@ DELIMITER ;
 
 -- @@@@@@@@@@@@@@@@@@@@@@@@@@@ FOSTERED CUD @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+-- Creates a Fostered relationship only if the dog is not currently
+-- in another active foster placement or adoption.
 DROP PROCEDURE IF EXISTS sp_fostered_create;
 
 DELIMITER //
@@ -710,6 +722,9 @@ END //
 
 DELIMITER ;
 
+-- Updates a Fostered relationship. If the placement remains active,
+-- prevents the dog from also having another active foster placement
+-- or active adoption.
 DROP PROCEDURE IF EXISTS sp_fostered_update;
 
 DELIMITER //
@@ -769,6 +784,9 @@ DELIMITER ;
 
 -- @@@@@@@@@@@@@@@@@@@@@@@@@@ ADOPTIONS CUD @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+-- Creates an Adoption only if the dog has no active adoption.
+-- On success, also ends any active foster placement for that dog.
+-- A transaction keeps the related database changes together.
 DROP PROCEDURE IF EXISTS sp_adoption_create;
 
 DELIMITER //
@@ -827,6 +845,8 @@ END //
 
 DELIMITER ;
 
+-- Updates an Adoption. If the adoption remains active, prevents the dog
+-- from simultaneously having another active adoption or foster placement.
 DROP PROCEDURE IF EXISTS sp_adoption_update;
 
 DELIMITER //
