@@ -12,22 +12,24 @@
           id="update_adopter_form">
         {# Since 1:1 relationship with person, doesn't make sense to update person name from here. #}
         {# Instead they should delete this record. Hence, no name select like in add-adopter. #}
-        <div class="form-field" id="dogSizeBoxes">
-            <p>Dog Size Preference:</p>
-            <input type="radio" name="dogSizePreference" id="any" value="Any" checked />
-            <label for="any">Any</label>
-            <input type="radio" name="dogSizePreference" id="small" value="Small" />
-            <label for="small">Small</label>
-            <input type="radio" name="dogSizePreference" id="medium" value="Medium" />
-            <label for="Medium">Medium</label>
-            <input type="radio" name="dogSizePreference" id="large" value="Large" />
-            <label for="Large">Large</label>
+        <div class="form-field">
+            <label for="dogSizePreference">Dog Size Preference:</label>
+            <select name="dogSizePreference" id="dogSizePreference" required>
+                <option value="Any"
+                        {% if form_data.dogSizePreference == "Any" %}selected{% endif %}>Any</option>
+                <option value="Small"
+                        {% if form_data.dogSizePreference == "Small" %}selected{% endif %}>Small</option>
+                <option value="Medium"
+                        {% if form_data.dogSizePreference == "Medium" %}selected{% endif %}>Medium</option>
+                <option value="Large"
+                        {% if form_data.dogSizePreference == "Large" %}selected{% endif %}>Large</option>
+            </select>
         </div>
         <div class="form-field">
             <label for="registrationDate">Registration Date</label>
             <input type="date"
                    name="registrationDate"
-                   value="{{ today }}"
+                   value="{{ form_data.registrationDate | default(today, true) }}"
                    max="{{ today }}" />
         </div>
         <input type="hidden"

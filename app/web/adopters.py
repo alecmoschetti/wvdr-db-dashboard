@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request, Form
+from fastapi.responses import RedirectResponse
 
 from app.core.helpers import get_today_date, validate_reg_date
 from app.deps import TemplatesDep
@@ -18,7 +19,11 @@ router = APIRouter(prefix="/adopters")
 @router.get("/")
 def adopters(request: Request, templates: TemplatesDep):
     return templates.TemplateResponse(
-        request=request, name="adopters.html", context={"adopters": get_adopters()}
+        request=request,
+        name="adopters.html",
+        context={
+            "adopters": get_adopters(),
+        },
     )
 
 
@@ -71,19 +76,14 @@ def add_adopter(
                 "form_data": adopter,
                 "people": get_eligible_adopters(),
                 "today": get_today_date(),
-                "error": "An error occurred when attempting to create a new adopter.",
+                "error": "An error occurred when creating a new Adopter.",
             },
             status_code=400,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="adopters.html",
-        context={
-            "adopters": get_adopters(),
-            "success": "Successfully created a new adopter.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/adopters",
+        status_code=303,
     )
 
 
@@ -99,7 +99,8 @@ def update_adopter_page(
             name="adopters.html",
             context={
                 "adopters": get_adopters(),
-                "error": f"adopter with adopterID {update_adopter_id} was not found.",
+                "error": f"Adopter with adopterID {update_adopter_id} was "
+                + "not found.",
             },
             status_code=404,
         )
@@ -113,18 +114,30 @@ def update_adopter_page(
 
 
 @router.post("/update")
-def update_dog(
+def update_adopter(
     request: Request,
     templates: TemplatesDep,
     update_adopter_id: int = Form(...),
     dogSizePreference: str = Form(...),
     registrationDate: str = Form(...),
 ):
-    adopter = {
-        "adopterID": update_adopter_id,
-        "dogSizePreference": dogSizePreference,
-        "registrationDate": registrationDate,
-    }
+    adopter = get_adopter(update_adopter_id)
+
+    if adopter is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="adopters.html",
+            context={
+                "adopters": get_adopters(),
+                "error": f"Adopter with adopterID {update_adopter_id} was "
+                + "not found.",
+            },
+            status_code=404,
+        )
+
+    adopter["dogSizePreference"] = dogSizePreference
+    adopter["registrationDate"] = registrationDate
+
     reg_date_error = validate_reg_date(registrationDate)
 
     if reg_date_error:
@@ -133,7 +146,6 @@ def update_dog(
             name="update-adopter.html",
             context={
                 "form_data": adopter,
-                "people": get_eligible_adopters(),
                 "today": get_today_date(),
                 "error": reg_date_error,
             },
@@ -146,39 +158,31 @@ def update_dog(
             name="update-adopter.html",
             context={
                 "form_data": adopter,
-                "people": get_eligible_adopters(),
                 "today": get_today_date(),
-                "error": "An error occurred when attempting to update a adopter.",
+                "error": "An error occurred when attempting to update an "
+                + "adopter.",
             },
             status_code=400,
         )
 
-    return templates.TemplateResponse(
-        request=request,
-        name="adopters.html",
-        context={
-            "adopters": get_adopters(),
-            "success": "Successfully updated a new adopter.",
-        },
-        status_code=200,
+    return RedirectResponse(
+        url="/adopters",
+        status_code=303,
     )
 
 
 @router.post("/delete")
 def delete_adopter(
-    request: Request, templates: TemplatesDep, delete_adopter_id: int = Form(...)
+    request: Request,
+    templates: TemplatesDep,
+    delete_adopter_id: int = Form(...),
 ):
     entries_deleted = delete_adopter_by_id(delete_adopter_id)
 
     if entries_deleted:
-        return templates.TemplateResponse(
-            request=request,
-            name="adopters.html",
-            context={
-                "adopters": get_adopters(),
-                "success": f"Successfully deleted adopter with adopterID {delete_adopter_id}",
-            },
-            status_code=200,
+        return RedirectResponse(
+            url="/adopters",
+            status_code=303,
         )
 
     return templates.TemplateResponse(
@@ -186,7 +190,8 @@ def delete_adopter(
         name="adopters.html",
         context={
             "adopters": get_adopters(),
-            "error": f"Failed to delete adopter with adopterID {delete_adopter_id}",
+            "error": "Failed to delete adopter with adopterID "
+            + f"{delete_adopter_id}",
         },
         status_code=409,
     )

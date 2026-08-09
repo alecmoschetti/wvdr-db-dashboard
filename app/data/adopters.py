@@ -2,6 +2,32 @@ from app.data.db import get_db_conn
 from mysql.connector import Error
 
 
+def create_adopter(adopter: dict):
+    conn = get_db_conn()
+
+    if not conn:
+        return None
+
+    cursor = conn.cursor()
+
+    try:
+        args = (
+            adopter["personID"],
+            adopter["dogSizePreference"],
+            adopter["registrationDate"],
+            0,
+        )
+        result = cursor.callproc("sp_adopter_create", args)
+        return result[-1]
+
+    except Error:
+        return None
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
 def get_adopter(adopter_id):
     conn = get_db_conn()
 
@@ -13,6 +39,7 @@ def get_adopter(adopter_id):
                 adopterID,
                 Adopters.personID,
                 dogSizePreference,
+                registrationDate,
                 People.firstName,
                 People.lastName
             FROM Adopters
@@ -70,13 +97,13 @@ def get_adopters():
 
 
 def get_eligible_adopters():
-    """Get all people from People who are not currently registered as an adopter"""
+    """Get all people from People who are not registered as an Adopter"""
     conn = get_db_conn()
 
     if not conn:
         return []
 
-    # Adapted this query with the NOT EXISTS operator from the mysqltutorial.org page:
+    # Adapted this query with the NOT EXISTS operator from mysqltutorial.org:
     # https://www.mysqltutorial.org/mysql-basics/mysql-exists/
     # Accessed: Tuesday July 28, 2026
     query = """
@@ -108,63 +135,27 @@ def get_eligible_adopters():
         conn.close()
 
 
-def create_adopter(adopter: dict):
-    conn = get_db_conn()
-
-    if not conn:
-        return None
-
-    cursor = conn.cursor()
-    query = """
-            INSERT INTO Adopters (
-                personID,
-                dogSizePreference,
-                registrationDate
-            )
-            VALUES (%s, %s, %s)"""
-
-    values = (
-        adopter["personID"],
-        adopter["dogSizePreference"],
-        adopter["registrationDate"],
-    )
-
-    try:
-        cursor.execute(query, values)
-        return cursor.lastrowid
-    except Error:
-        conn.rollback()
-        return None
-    finally:
-        cursor.close()
-        conn.close()
-
-
 def update_adopter_by_id(adopter_id: int, adopter: dict):
     conn = get_db_conn()
 
     if not conn:
-        return None
+        return 0
 
-    cursor = conn.cursor(dictionary=True)
-    query = """
-                    UPDATE Adopters
-                    SET
-                        dogSizePreference = %s,
-                        registrationDate = %s
-                    WHERE adopterID = %s
-                    """
-    values = (
-        adopter["dogSizePreference"],
-        adopter["registrationDate"],
-        adopter_id,
-    )
+    cursor = conn.cursor()
 
     try:
-        cursor.execute(query, values)
-        return True
+        args = (
+            adopter["dogSizePreference"],
+            adopter["registrationDate"],
+            adopter_id,
+            0,
+        )
+        result = cursor.callproc("sp_adopter_update", args)
+        return result[-1]
+
     except Error:
-        return False
+        return 0
+
     finally:
         cursor.close()
         conn.close()
@@ -177,17 +168,15 @@ def delete_adopter_by_id(adopter_id: int) -> int:
         return 0
 
     cursor = conn.cursor()
-    query = """
-            DELETE FROM Adopters
-            WHERE adopterID = %s
-            """
 
     try:
-        cursor.execute(query, (adopter_id,))
-        return cursor.rowcount
+        args = (adopter_id, 0)
+        result = cursor.callproc("sp_adopter_delete", args)
+        return result[-1]
+
     except Error:
-        conn.rollback()
         return 0
+
     finally:
         cursor.close()
         conn.close()
