@@ -1,5 +1,40 @@
 from app.data.db import get_db_conn
-from mysql.connector import Error, IntegrityError
+from mysql.connector import Error
+
+
+def create_person(form_data: dict):
+    conn = get_db_conn()
+
+    if not conn:
+        return None
+
+    cursor = conn.cursor()
+
+    try:
+        args = (
+            form_data["firstName"],
+            form_data["lastName"],
+            form_data["phone"],
+            form_data["email"],
+            form_data["address"],
+            form_data["city"],
+            form_data["stateChars"],
+            form_data["zip"],
+            form_data["notes"],
+            form_data["dateCreated"],
+            0,
+        )
+
+        result = cursor.callproc("sp_person_create", args)
+
+        return result[-1]
+
+    except Error:
+        return None
+
+    finally:
+        cursor.close()
+        conn.close()
 
 
 def get_people():
@@ -84,46 +119,30 @@ def update_person(person_id: int, form_data: dict):
     conn = get_db_conn()
 
     if not conn:
-        return False
+        return 0
 
     cursor = conn.cursor()
 
-    query = """
-            UPDATE People
-            SET
-                firstName = %s,
-                lastName = %s,
-                phone = %s,
-                email = %s,
-                address = %s,
-                city = %s,
-                stateChars = %s,
-                zip = %s,
-                notes = %s
-            WHERE personID = %s
-            """
-
-    values = (
-        form_data["firstName"],
-        form_data["lastName"],
-        form_data["phone"],
-        form_data["email"],
-        form_data["address"],
-        form_data["city"],
-        form_data["stateChars"],
-        form_data["zip"],
-        form_data["notes"],
-        person_id,
-    )
-
     try:
-        cursor.execute(query, values)
-        conn.commit()
+        args = (
+            form_data["firstName"],
+            form_data["lastName"],
+            form_data["phone"],
+            form_data["email"],
+            form_data["address"],
+            form_data["city"],
+            form_data["stateChars"],
+            form_data["zip"],
+            form_data["notes"],
+            person_id,
+            0,
+        )
+        result = cursor.callproc("sp_person_update", args)
 
-        return True
+        return result[-1]
 
     except Error:
-        return False
+        return 0
 
     finally:
         cursor.close()
@@ -139,77 +158,13 @@ def delete_person(person_id: int):
     cursor = conn.cursor()
 
     try:
-        query = """
-            DELETE FROM People
-            WHERE personID = %s
-        """
+        args = (person_id, 0)
+        result = cursor.callproc("sp_person_delete", args)
 
-        cursor.execute(query, (person_id,))
-        conn.commit()
-
-        entries_deleted = cursor.rowcount
-
-        return entries_deleted
+        return result[-1]
 
     except Error:
-        conn.rollback()
         return 0
-
-    except IntegrityError:
-        conn.rollback()
-        return 0
-
-    finally:
-        cursor.close()
-        conn.close()
-
-
-def create_person(form_data: dict):
-    conn = get_db_conn()
-
-    if not conn:
-        return None
-
-    cursor = conn.cursor()
-
-    query = """
-        INSERT INTO People (
-            firstName,
-            lastName,
-            phone,
-            email,
-            address,
-            city,
-            stateChars,
-            zip,
-            notes,
-            dateCreated
-        )
-        VALUES ( %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-    """
-
-    values = (
-        form_data["firstName"],
-        form_data["lastName"],
-        form_data["phone"],
-        form_data["email"],
-        form_data["address"],
-        form_data["city"],
-        form_data["stateChars"],
-        form_data["zip"],
-        form_data["notes"],
-        form_data["dateCreated"],
-    )
-
-    try:
-        cursor.execute(query, values)
-        conn.commit()
-
-        return cursor.lastrowid
-
-    except Error:
-        conn.rollback()
-        return None
 
     finally:
         cursor.close()
