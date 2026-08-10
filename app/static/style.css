@@ -130,6 +130,10 @@ select {
     margin-right: 12px;
 }
 
+button {
+    cursor: pointer;
+}
+
 .homepageDescription {
     margin-left: 32px;
 }
@@ -199,4 +203,9 @@ select {
 .cuForm button {
     align-self: flex-start;
     padding: 0.5rem 1rem;
+}
+
+.page-actions {
+    margin-top: .5rem;
+    margin-bottom: 1rem;
 }

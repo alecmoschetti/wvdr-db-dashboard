@@ -53,9 +53,7 @@
                                     <option value="{{ form_data.dogID }}" selected>
                                         {{ form_data.dogName }} - {{
                                             form_data.primaryBreed }}
-                                        {% if form_data.secondaryBreed %}
-                                            / {{ form_data.secondaryBreed }}
-                                        {% endif %}
+                                        {% if form_data.secondaryBreed %}/ {{ form_data.secondaryBreed }}{% endif %}
                                     </option>
                                     {% for dog in dogs %}
                                         <option value="{{ dog.dogID }}">
