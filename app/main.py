@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
 from app.deps import TemplatesDep
-from app.data.reset import reset_db
+from app.data.db import reset_db
 from app.web import (
     breeds,
     people,

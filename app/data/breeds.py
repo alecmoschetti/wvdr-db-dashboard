@@ -17,6 +17,7 @@ def create_breed(breed_name: str) -> int | None:
 
     The use of result variable was based on the
     MySQL Connector Developer docs [2]
+    Date accessed: Wednesday, August 5th, 2026
     """
     conn = get_db_conn()
 
@@ -86,8 +87,6 @@ def update_breed_by_id(form_data: dict) -> int:
     This function calls the stored procedure to update
     a breed record in the Breeds table based on the
     form_data dictionary argument. Returns 1 for success and 0 on failure.
-
-    Date accessed: Wednesday, August 5th, 2026
     """
     conn = get_db_conn()
 

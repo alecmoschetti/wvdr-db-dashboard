@@ -1,4 +1,10 @@
-"""A module for all needed route dependencies"""
+"""
+A module for all needed route dependencies
+
+Adapted from URL:
+https://fastapi.tiangolo.com/tutorial/bigger-applications/#dependencies
+Date accessed: Saturday July 25th, 2026
+"""
 from typing import Annotated
 
 from fastapi import Depends

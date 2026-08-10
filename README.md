@@ -74,3 +74,26 @@ in a config file for less typing.
 * [Black Formatter docs](https://black.readthedocs.io/en/stable/usage_and_configuration/the_basics.html)
 * [FastAPI & MySQL blog post](https://tecadmin.net/working-with-python-fastapi-and-mysql/)
 * [oneuptime uvicorn gunicorn blog post](https://oneuptime.com/blog/post/2026-02-03-python-uvicorn-production/view)
+
+## Code Citations
+
+All modules listed below have URL citations for code adaptations
+listed at the top of the modules and functions.
+
+* General application file structure [app/__init__.py](./app/__init__.py)
+    * Cites [https://fastapi.tiangolo.com/tutorial/bigger-applications/](https://fastapi.tiangolo.com/tutorial/bigger-applications/)
+* [app/data/db.py](./app/data/db.py)
+    * Cites [https://tecadmin.net/working-with-python-fastapi-and-mysql/](https://tecadmin.net/working-with-python-fastapi-and-mysql/)
+    * Cites [https://dev.mysql.com/doc/connector-python/en/connector-python-example-connecting.html](https://dev.mysql.com/doc/connector-python/en/connector-python-example-connecting.html)
+    * Cites [https://www.mysqltutorial.org/python-mysql/calling-mysql-stored-procedures-python/](https://www.mysqltutorial.org/python-mysql/calling-mysql-stored-procedures-python/)
+* [app/data/deps.py](./app/data/deps.py)
+    * Cites [https://fastapi.tiangolo.com/tutorial/bigger-applications/#dependencies](https://fastapi.tiangolo.com/tutorial/bigger-applications/#dependencies)
+* [app/data/breeds.py](./app/data/breeds.py)
+    * Cites [https://stackoverflow.com/questions/15320265/cannot-return-results-from-stored-procedure-using-python-cursor](https://stackoverflow.com/questions/15320265/cannot-return-results-from-stored-procedure-using-python-cursor)
+    * Cites [https://dev.mysql.com/doc/connector-python/en/connector-python-api-mysqlcursor-callproc.html](https://dev.mysql.com/doc/connector-python/en/connector-python-api-mysqlcursor-callproc.html)
+* [app/web/__init__.py](./app/web/__init__.py)
+    * Cites for all web router pages [https://canvas.oregonstate.edu/courses/2051721/pages/exploration-web-application-technology-2?module_item_id=26923351](https://canvas.oregonstate.edu/courses/2051721/pages/exploration-web-application-technology-2?module_item_id=26923351)
+* [app/templates/base.html](./app/templates/base.html)
+    * Cites [https://fastapi.tiangolo.com/advanced/templates/#templates-and-static-files](https://fastapi.tiangolo.com/advanced/templates/#templates-and-static-files)
+* [app/static/style.css](./app/static/style.css)
+    * Cites [https://www.joshwcomeau.com/css/custom-css-reset/](https://www.joshwcomeau.com/css/custom-css-reset/)

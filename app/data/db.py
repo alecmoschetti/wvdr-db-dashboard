@@ -44,6 +44,14 @@ def get_db_conn():
 
 
 def reset_db():
+    """
+    This function was adapted from the MySQL tutorial page detailing how to call
+    a stored procedure in Python.
+    URL:
+    https://www.mysqltutorial.org/python-mysql/calling-mysql-stored-procedures-python/
+    Date Accessed: Monday August 3rd, 2026
+    """
+
     conn = get_db_conn()
 
     if not conn:

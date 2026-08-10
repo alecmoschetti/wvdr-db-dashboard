@@ -1,4 +1,7 @@
 <! -- The base template html file that all html files inherit from-->
+<! -- The use of `url_for()` and general how to use base templates was adapted from -->
+<! -- URL: https://fastapi.tiangolo.com/advanced/templates/#templates-and-static-files -->
+<! -- Date accessed: Saturday July 25th, 2026 -->
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -9,7 +12,7 @@
     </head>
     <body>
         <header>
-            <h1>WVDR</h1>
+            <h1>Willamette Valley Dog Rescue</h1>
             <nav>
                 <a href="{{ url_for('landing') }}">Home</a>
                 <a href="{{ url_for('breeds') }}">Breeds</a>

@@ -58,9 +58,7 @@
                                     {% for dog in dogs %}
                                         <option value="{{ dog.dogID }}">
                                             {{ dog.dogName }} - {{ dog.primaryBreed }}
-                                            {% if dog.secondaryBreed %}
-                                                / {{ dog.secondaryBreed }}
-                                            {% endif %}
+                                            {% if dog.secondaryBreed %}/ {{ dog.secondaryBreed }}{% endif %}
                                         </option>
                                     {% endfor %}
                                 </select>
