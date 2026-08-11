@@ -209,3 +209,13 @@ button {
     margin-top: .5rem;
     margin-bottom: 1rem;
 }
+
+.info {
+    background-color: papayawhip;
+    color: black;
+    max-width: 60%;
+    border-radius: 4px;
+    margin: 0.75rem auto;
+    padding: 1rem 0.75rem;
+    font-weight: bold;
+}
