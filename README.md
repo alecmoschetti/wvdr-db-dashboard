@@ -57,7 +57,7 @@ and the `uv` python tool is downloaded and in your PATH,
 then run the following command to serve the application.
 
 ```bash
-uv run gunicorn app.main:app -k uvicorn.workers.UvicornWorker -b 0.0.0.0:<PORN_NUM> -D
+uv run gunicorn app.main:app -k uvicorn.workers.UvicornWorker -b 0.0.0.0:<PORT_NUM> -D
 ```
 
 Could be an interesting upgrade to put the `gunicorn` specifications 
