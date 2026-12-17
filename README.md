@@ -27,7 +27,7 @@ a development dependency.
 djlint app/templates/ --reformat --profile jinja
 ```
 
-## Deploying on the School Server
+## Deploying on a Linux Server
 
 ### `.env`
 
@@ -45,23 +45,20 @@ I.e.,
 FastAPI applications are meant to be served via an ASGI server 
 which is a different model (it's asynchronous) than the WSGI server (synchronous).
 
-So to deploy it on the school's servers using `gunicorn`,
+So to deploy it a Linux server using `gunicorn`,
 we had to look up and find a way to get it to work.
 
 A blog post on oneuptime.com (linked below in the sources),
 gave a solution that we adapted from.
 
 After the latest changes are pulled from Git,
-and the newest sql stored procedures are sourced in the school DB,
+and the newest sql stored procedures are sourced in the DB,
 and the `uv` python tool is downloaded and in your PATH,
 then run the following command to serve the application.
 
 ```bash
 uv run gunicorn app.main:app -k uvicorn.workers.UvicornWorker -b 0.0.0.0:<PORT_NUM> -D
 ```
-
-Could be an interesting upgrade to put the `gunicorn` specifications 
-in a config file for less typing.
 
 ## Sources
 
